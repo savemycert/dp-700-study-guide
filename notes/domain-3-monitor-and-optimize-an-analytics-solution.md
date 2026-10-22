@@ -10,16 +10,16 @@ This domain asks where you would look when something fails or runs slowly, what 
   - Cue: "one place to check last night's jobs across several workspaces" → Monitoring hub.
 - **Where to look, per item**:
 
-| Item | Primary surface | What it shows |
-|---|---|---|
-| Data pipeline | Run details (from the hub or the pipeline) | Status per activity, input/output JSON, error code, how the run was triggered |
-| Dataflow Gen2 | Refresh history | Status per table and activity, failing phase, scheduled vs on demand |
-| Notebook / Spark job definition | Run details, logs, Spark UI | Run status, the notebook as it ran, stage and task timings |
-| Semantic model | Refresh history in model settings | Outcome, duration, scheduled vs on demand |
-| Eventstream | Its editor: data preview, data insights, runtime logs | Throughput and errors per node |
-| Eventhouse / KQL database | System overview, `.show ingestion failures` | Ingestion health, cache and storage use |
-| Mirrored database | Its replication monitoring view | Replication status, rows replicated per table |
-| Capacity | Capacity Metrics app | Capacity unit use, throttling, usage per item |
+| Item                            | Primary surface                                       | What it shows                                                                 |
+| ------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Data pipeline                   | Run details (from the hub or the pipeline)            | Status per activity, input/output JSON, error code, how the run was triggered |
+| Dataflow Gen2                   | Refresh history                                       | Status per table and activity, failing phase, scheduled vs on demand          |
+| Notebook / Spark job definition | Run details, logs, Spark UI                           | Run status, the notebook as it ran, stage and task timings                    |
+| Semantic model                  | Refresh history in model settings                     | Outcome, duration, scheduled vs on demand                                     |
+| Eventstream                     | Its editor: data preview, data insights, runtime logs | Throughput and errors per node                                                |
+| Eventhouse / KQL database       | System overview, `.show ingestion failures`           | Ingestion health, cache and storage use                                       |
+| Mirrored database               | Its replication monitoring view                       | Replication status, rows replicated per table                                 |
+| Capacity                        | Capacity Metrics app                                  | Capacity unit use, throttling, usage per item                                 |
 
 - Rule: jobs that start and finish appear in the hub; always-on items such as Eventstreams and mirroring have their own monitoring views; capacity questions go to the Capacity Metrics app.
 - **Pipeline ingestion monitoring**:
@@ -99,14 +99,14 @@ This domain asks where you would look when something fails or runs slowly, what 
 
 - **Lakehouse tables: the small-file problem.** Micro-batches, trickle inserts, and highly parallel writes create many small Parquet files, and every query pays per-file open and metadata costs.
 
-| Technique | Fixes |
-|---|---|
-| `OPTIMIZE` (bin compaction) | Too many small files |
-| V-Order (`OPTIMIZE ... VORDER` or a Spark write setting) | Slow reads by Direct Lake and the SQL engines |
-| `VACUUM` | Storage held by unreferenced old files |
-| Partitioning | Full scans when filters use a low-cardinality column (e.g. date) |
-| Z-Order (`OPTIMIZE ... ZORDER BY`) | Poor file skipping on high-cardinality filter columns |
-| Liquid clustering | Rigid partitioning; clustering columns can change later without a full rewrite |
+| Technique                                                | Fixes                                                                          |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `OPTIMIZE` (bin compaction)                              | Too many small files                                                           |
+| V-Order (`OPTIMIZE ... VORDER` or a Spark write setting) | Slow reads by Direct Lake and the SQL engines                                  |
+| `VACUUM`                                                 | Storage held by unreferenced old files                                         |
+| Partitioning                                             | Full scans when filters use a low-cardinality column (e.g. date)               |
+| Z-Order (`OPTIMIZE ... ZORDER BY`)                       | Poor file skipping on high-cardinality filter columns                          |
+| Liquid clustering                                        | Rigid partitioning; clustering columns can change later without a full rewrite |
 
 - V-Order trades slightly slower writes for much faster reads and stays readable by any Parquet reader.
 - Trap: a short `VACUUM` retention saves storage but removes time travel to older versions.
@@ -137,11 +137,11 @@ This domain asks where you would look when something fails or runs slowly, what 
   - Eventstream: filter and route in-stream; drop needless stages.
 - **Semantic model storage mode**:
 
-| Mode | How it reads | Trade-off |
-|---|---|---|
-| Import | In-memory copy | Fastest queries; only as fresh as the last refresh |
-| DirectQuery | Queries the source on every interaction | Always current; every click pays source latency |
-| Direct Lake | Loads Delta/Parquet from OneLake on demand | Near-Import speed without a scheduled copy |
+| Mode        | How it reads                               | Trade-off                                          |
+| ----------- | ------------------------------------------ | -------------------------------------------------- |
+| Import      | In-memory copy                             | Fastest queries; only as fresh as the last refresh |
+| DirectQuery | Queries the source on every interaction    | Always current; every click pays source latency    |
+| Direct Lake | Loads Delta/Parquet from OneLake on demand | Near-Import speed without a scheduled copy         |
 
 - Data already in OneLake as Delta, with a need for fresh results at scale → **Direct Lake**. Its speed depends on compacted, V-Ordered tables.
 - Import freshness complaint on OneLake data → switch to Direct Lake rather than shortening the refresh interval.

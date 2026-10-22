@@ -6,11 +6,11 @@ This domain covers the platform around your data: who configures which workspace
 
 - Route every settings question to the admin who owns the control:
 
-| Level | Owns | Typical symptom when it is missing |
-|---|---|---|
-| Tenant admin (admin portal) | Whether a feature exists at all, domain creation, deleted-workspace retention | "Nobody can create an Apache Airflow job" |
-| Capacity admin | Compute limits, capacity-level pools, permission for workspaces to define their own custom pools | "The workspace admin cannot create a custom Spark pool" |
-| Workspace admin (Workspace settings) | Default pool and environment, high concurrency, Git connection, Airflow pool, domain assignment when allowed | Team-level behavior inside one workspace |
+| Level                                | Owns                                                                                                         | Typical symptom when it is missing                      |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Tenant admin (admin portal)          | Whether a feature exists at all, domain creation, deleted-workspace retention                                | "Nobody can create an Apache Airflow job"               |
+| Capacity admin                       | Compute limits, capacity-level pools, permission for workspaces to define their own custom pools             | "The workspace admin cannot create a custom Spark pool" |
+| Workspace admin (Workspace settings) | Default pool and environment, high concurrency, Git connection, Airflow pool, domain assignment when allowed | Team-level behavior inside one workspace                |
 
 - **Starter pool vs custom pool** (Spark):
   - Starter pool: pre-warmed medium nodes managed by Fabric; sessions start in seconds; no choice of node size or family.
@@ -80,13 +80,13 @@ This domain covers the platform around your data: who configures which workspace
   - **Data-level controls**: which rows, columns, and files you see inside an item.
 - **Workspace roles** (each includes everything below it):
 
-| Capability | Admin | Member | Contributor | Viewer |
-|---|---|---|---|---|
-| Manage Admins, change or remove the workspace | Yes | No | No | No |
-| Add Members and lower roles, share items | Yes | Yes | No | No |
-| Create, edit, delete, and run items | Yes | Yes | Yes | No |
-| Read files through Spark / OneLake | Yes | Yes | Yes | No |
-| Query through the SQL analytics endpoint | Yes | Yes | Yes | Yes |
+| Capability                                    | Admin | Member | Contributor | Viewer |
+| --------------------------------------------- | ----- | ------ | ----------- | ------ |
+| Manage Admins, change or remove the workspace | Yes   | No     | No          | No     |
+| Add Members and lower roles, share items      | Yes   | Yes    | No          | No     |
+| Create, edit, delete, and run items           | Yes   | Yes    | Yes         | No     |
+| Read files through Spark / OneLake            | Yes   | Yes    | Yes         | No     |
+| Query through the SQL analytics endpoint      | Yes   | Yes    | Yes         | Yes    |
 
 - Cues: "build but not grant access" → **Contributor**. "Read-only through SQL" → **Viewer**. Prefer Entra security groups.
 - **Item permissions when sharing** a Lakehouse or Warehouse:
@@ -119,11 +119,11 @@ This domain covers the platform around your data: who configures which workspace
 
 - **Choose the tool** by persona, transformation depth, and whether it must coordinate other work:
 
-| Requirement | Tool |
-|---|---|
+| Requirement                                                            | Tool          |
+| ---------------------------------------------------------------------- | ------------- |
 | "Minimal code", business analysts, Power Query skills, many connectors | Dataflow Gen2 |
-| "Orchestrate", "schedule", "copy large volumes", branching, retries | Data pipeline |
-| "Complex logic", "custom code", Spark, testable transformations | Notebook |
+| "Orchestrate", "schedule", "copy large volumes", branching, retries    | Data pipeline |
+| "Complex logic", "custom code", Spark, testable transformations        | Notebook      |
 
 - They combine: a pipeline copies raw data, runs a notebook for bronze → silver → gold, then refreshes the model.
 - **Dataflow Gen2**: Power Query writing to destinations such as a Lakehouse, Warehouse, or KQL database. Runs on a schedule or via a pipeline **Dataflow activity**; cannot branch, loop, or call other items.

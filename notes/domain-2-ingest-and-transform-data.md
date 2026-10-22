@@ -6,14 +6,14 @@ Ingestion questions are chains of choices: which load pattern, which store, whet
 
 - **Full vs incremental**:
 
-| Factor | Full load | Incremental load |
-|---|---|---|
-| Data volume | Small or medium | Large, still growing |
-| Change detection needed | No | Yes (watermark column or CDC) |
-| Cost per run | Grows with table size | Grows with changed rows |
-| Source deletes | Covered, since the target is rebuilt | Need CDC or a soft-delete flag |
-| Complexity | Low, idempotent | State, merge logic, recovery path |
-| Typical use | Lookup tables, small dimensions, rebuilding after a failure | Facts and big transactional tables |
+| Factor                  | Full load                                                   | Incremental load                   |
+| ----------------------- | ----------------------------------------------------------- | ---------------------------------- |
+| Data volume             | Small or medium                                             | Large, still growing               |
+| Change detection needed | No                                                          | Yes (watermark column or CDC)      |
+| Cost per run            | Grows with table size                                       | Grows with changed rows            |
+| Source deletes          | Covered, since the target is rebuilt                        | Need CDC or a soft-delete flag     |
+| Complexity              | Low, idempotent                                             | State, merge logic, recovery path  |
+| Typical use             | Lookup tables, small dimensions, rebuilding after a failure | Facts and big transactional tables |
 
 - Most solutions mix both and keep a full-reload path for recovery.
 - **Watermark (high-water-mark) load**: read the stored watermark → extract rows above it → load them → save the new maximum.
@@ -48,12 +48,12 @@ Ingestion questions are chains of choices: which load pattern, which store, whet
 
 - **Choose the store**:
 
-| Store | Pick it for | Language | Writes |
-|---|---|---|---|
-| Lakehouse | Files plus Delta tables, Spark, medallion layers, semi-structured data | PySpark / Spark SQL | Spark; the SQL analytics endpoint is read-only |
-| Warehouse | Dimensional serving for SQL teams, transactions across tables | T-SQL | Full T-SQL DML |
-| Eventhouse (KQL database) | High-volume logs, telemetry, time-series | KQL | Streaming and batch ingestion |
-| Semantic model | BI serving (Direct Lake over OneLake) | DAX | Not an ingestion target |
+| Store                     | Pick it for                                                            | Language            | Writes                                         |
+| ------------------------- | ---------------------------------------------------------------------- | ------------------- | ---------------------------------------------- |
+| Lakehouse                 | Files plus Delta tables, Spark, medallion layers, semi-structured data | PySpark / Spark SQL | Spark; the SQL analytics endpoint is read-only |
+| Warehouse                 | Dimensional serving for SQL teams, transactions across tables          | T-SQL               | Full T-SQL DML                                 |
+| Eventhouse (KQL database) | High-volume logs, telemetry, time-series                               | KQL                 | Streaming and batch ingestion                  |
+| Semantic model            | BI serving (Direct Lake over OneLake)                                  | DAX                 | Not an ingestion target                        |
 
 - Trap: "T-SQL `INSERT` / `UPDATE` / `MERGE`" or "stored procedures that write" → **Warehouse**. The Lakehouse SQL analytics endpoint only reads.
 - **Choose the transform tool**:
@@ -80,11 +80,11 @@ Ingestion questions are chains of choices: which load pattern, which store, whet
   - "Copy 200 tables nightly, then transform" → metadata-driven ForEach + parameterized Copy, followed by notebook or stored procedure activities.
 - **Same operation in three languages**:
 
-| Task | PySpark | T-SQL | KQL |
-|---|---|---|---|
-| Aggregate | `groupBy().agg()` | `GROUP BY` | `summarize ... by` |
-| Join / denormalize | `join()` | `JOIN` | `lookup` / `join` |
-| Distinct count | `countDistinct()` | `COUNT(DISTINCT ...)` | `dcount()` |
+| Task               | PySpark           | T-SQL                 | KQL                |
+| ------------------ | ----------------- | --------------------- | ------------------ |
+| Aggregate          | `groupBy().agg()` | `GROUP BY`            | `summarize ... by` |
+| Join / denormalize | `join()`          | `JOIN`                | `lookup` / `join`  |
+| Distinct count     | `countDistinct()` | `COUNT(DISTINCT ...)` | `dcount()`         |
 
 - Writing a Lakehouse table happens in Spark. T-SQL writes belong in a Warehouse.
 - **Data quality (a silver-layer job)**:
@@ -100,11 +100,11 @@ Ingestion questions are chains of choices: which load pattern, which store, whet
 
 - **Choose the engine**:
 
-| Engine | Pick it for | Interface | Lands in |
-|---|---|---|---|
-| Eventstream | No-code capture, light transforms, routing | Drag-and-drop operators | An Eventhouse, a Lakehouse, Activator, a custom endpoint, or a derived stream |
-| Spark structured streaming | Custom logic, joins with historical Delta data, ML scoring, medallion refinement | PySpark / Scala in notebooks or Spark job definitions | Lakehouse Delta tables |
-| KQL (Real-Time Intelligence) | Interactive time-series and log analytics, dashboards, alerting | Querysets, plus update policies and materialized views | Eventhouse tables feeding dashboards and Activator |
+| Engine                       | Pick it for                                                                      | Interface                                              | Lands in                                                                      |
+| ---------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Eventstream                  | No-code capture, light transforms, routing                                       | Drag-and-drop operators                                | An Eventhouse, a Lakehouse, Activator, a custom endpoint, or a derived stream |
+| Spark structured streaming   | Custom logic, joins with historical Delta data, ML scoring, medallion refinement | PySpark / Scala in notebooks or Spark job definitions  | Lakehouse Delta tables                                                        |
+| KQL (Real-Time Intelligence) | Interactive time-series and log analytics, dashboards, alerting                  | Querysets, plus update policies and materialized views | Eventhouse tables feeding dashboards and Activator                            |
 
 - **Eventstream**:
   - Sources: Azure Event Hubs, Azure IoT Hub, Kafka-compatible endpoints, database CDC feeds, Fabric workspace and job events, sample data, custom endpoint.
@@ -112,11 +112,11 @@ Ingestion questions are chains of choices: which load pattern, which store, whet
   - **Derived stream**: the named output of a transformation chain that others can subscribe to. One raw feed can fan out without re-ingesting.
 - **Eventhouse storage choices**:
 
-| Option | Data copied? | Query speed | Use when |
-|---|---|---|---|
-| Native table | Yes, ingested | Fastest (indexed, hot cache) | Stream-born data queried constantly |
-| Standard OneLake shortcut | No | Slower; reads files at query time | Rarely queried data owned by another engine |
-| Shortcut with Query acceleration | No | Close to native | Frequently queried data owned by another engine |
+| Option                           | Data copied?  | Query speed                       | Use when                                        |
+| -------------------------------- | ------------- | --------------------------------- | ----------------------------------------------- |
+| Native table                     | Yes, ingested | Fastest (indexed, hot cache)      | Stream-born data queried constantly             |
+| Standard OneLake shortcut        | No            | Slower; reads files at query time | Rarely queried data owned by another engine     |
+| Shortcut with Query acceleration | No            | Close to native                   | Frequently queried data owned by another engine |
 
 - Query acceleration indexes and caches shortcut data in the background. The cost is extra capacity use and a short indexing delay before new source data is queryable.
 - **OneLake availability** on a native table goes the other way: it exposes Eventhouse data as Delta so Spark, SQL, and Power BI can read it.
@@ -132,12 +132,12 @@ Ingestion questions are chains of choices: which load pattern, which store, whet
   - Cue: "sub-second queries over millions of events" → Real-Time Intelligence, not Spark.
 - **Windowing functions**:
 
-| Window | Size | Overlap | Each event is in | Example requirement |
-|---|---|---|---|---|
-| Tumbling | Fixed | None | One window | Count per 5 minutes |
-| Hopping | Fixed | Yes, advances by a hop | Possibly several | Last 10 minutes, every 2 minutes |
-| Sliding | Fixed | Yes, emits only when contents change | Possibly several | More than 3 errors in any 60 seconds |
-| Session | Variable | None | One window | Clicks until 5 minutes of inactivity |
+| Window   | Size     | Overlap                              | Each event is in | Example requirement                  |
+| -------- | -------- | ------------------------------------ | ---------------- | ------------------------------------ |
+| Tumbling | Fixed    | None                                 | One window       | Count per 5 minutes                  |
+| Hopping  | Fixed    | Yes, advances by a hop               | Possibly several | Last 10 minutes, every 2 minutes     |
+| Sliding  | Fixed    | Yes, emits only when contents change | Possibly several | More than 3 errors in any 60 seconds |
+| Session  | Variable | None                                 | One window       | Clicks until 5 minutes of inactivity |
 
 - A tumbling window is a hopping window whose hop equals its size.
 - Where to configure windows: the Eventstream **Group by** operator (all four, plus snapshot windows for events with the same timestamp); Spark `window()` and `session_window()` with `withWatermark`; KQL `bin()` for tumbling-style buckets and `row_window_session()` for sessions.

@@ -69,23 +69,23 @@ Tick each topic off once you can explain it without notes. The "Must know" facts
 - [ ] **Configure Microsoft Fabric workspace settings**
   <br>Configuring Spark workspace settings; configuring domain workspace settings; configuring OneLake workspace settings; configuring Apache Airflow workspace settings.
   - 📖 Lesson: [Configure Microsoft Fabric Workspace Settings: Spark, Domains, OneLake, Airflow](https://www.savemycert.com/revision/fabric-data-engineer-associate/fabric-workspace-settings-spark-onelake/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide)
-  - Must know: Tenant admins enable features and create domains; capacity admins control compute limits and whether custom pools are allowed; workspace admins configure their own workspace within those guardrails.
-  - Must know: Starter pools give session starts in seconds from pre-warmed nodes; custom pools give node family, size, and autoscale control but cold-start in minutes.
+  - Must know: Fabric admins control tenant features and create domains; capacity admins decide whether workspaces may create custom pools; workspace admins configure Spark, OneLake and Airflow settings within those guardrails.
+  - Must know: Starter pools use fixed medium, pre-warmed nodes and start in seconds; custom pools let you pick node size, autoscale and single-node, but take about three minutes to start.
 - [ ] **Implement lifecycle management in Fabric**
   <br>Configuring version control; implementing database projects; creating and configuring deployment pipelines.
   - 📖 Lesson: [Fabric Lifecycle Management: Git Integration and Deployment Pipelines](https://www.savemycert.com/revision/fabric-data-engineer-associate/fabric-lifecycle-deployment-pipelines-git/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide)
   - Must know: Git integration = source control for item definitions; deployment pipelines = staged promotion between workspaces — neither one ever moves data.
-  - Must know: A workspace connects to exactly one branch (Azure DevOps or GitHub) and a folder within it; only a workspace admin can connect or disconnect.
+  - Must know: Only the development workspace is Git-connected; test and production receive content exclusively through the deployment pipeline.
 - [ ] **Configure security and governance**
   <br>Implementing workspace-level and item-level access controls; implementing row-level, column-level, object-level, and folder/file-level access controls; implementing dynamic data masking; applying sensitivity labels to items; endorsing items; implementing and using Microsoft Fabric audit logs; configuring and implementing OneLake security.
   - 📖 Lesson: [Fabric Security and Governance: Workspace Roles, RLS, and OneLake Access](https://www.savemycert.com/revision/fabric-data-engineer-associate/fabric-security-governance-access-controls/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide)
   - Must know: Fabric security stacks three layers: workspace roles (what you can do), item permissions (which items), and data-level security (which rows, columns, and files).
-  - Must know: Only Admins manage the workspace and other Admins; Members can share and manage lower roles; Contributors create and edit but cannot share; Viewers read through the SQL analytics endpoint only.
+  - Must know: Only Admins manage workspace settings, Git connection and other Admins; Members add people, share and edit OneLake security roles; Contributors build but cannot manage access; Viewers read through SQL, and through OneLake only via a OneLake security role.
 - [ ] **Orchestrate processes**
   <br>Choosing between Dataflow Gen2, a pipeline, and a notebook; designing and implementing schedules and event-based triggers; implementing orchestration patterns with notebooks and pipelines, including parameters and dynamic expressions.
   - 📖 Lesson: [Fabric Orchestration: Dataflow Gen2 vs Pipeline vs Notebook, and Triggers](https://www.savemycert.com/revision/fabric-data-engineer-associate/fabric-orchestration-dataflow-pipeline-notebook/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide)
   - Must know: Dataflow Gen2 = low-code Power Query transforms with rich connectors; pipeline = control flow, Copy activity, and orchestration; notebook = code-first Spark. They compose: pipelines invoke both.
-  - Must know: Pipelines orchestrate with ForEach, If/Switch, Until, Lookup, Get Metadata, Invoke Pipeline, and dependency conditions (success/failure/completion) that double as error-handling paths.
+  - Must know: A pipeline's control flow comes from activities (ForEach, If Condition, Switch, Until, Lookup, Get Metadata, Invoke pipeline, Fail) joined by Upon success, failure, completion and skip conditions.
 
 ### Domain 2: Ingest and transform data
 
@@ -96,18 +96,18 @@ Tick each topic off once you can explain it without notes. The "Must know" facts
 - [ ] **Design and implement loading patterns**
   <br>Designing and implementing full and incremental data loads; preparing data for loading into a dimensional model; designing and implementing a loading pattern for streaming data.
   - 📖 Lesson: [Fabric Loading Patterns: Full, Incremental, and Dimensional Model Loads](https://www.savemycert.com/revision/fabric-data-engineer-associate/fabric-loading-patterns-incremental-dimensional/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide)
-  - Must know: Full loads rebuild the target every run — simple and idempotent, right for small or change-opaque sources; incremental loads process only changed rows and are mandatory at scale.
-  - Must know: A watermark load filters the source on a high-water-mark column and stores the new maximum after each run — taken from the extracted data, not the clock — but it cannot detect hard deletes.
+  - Must know: Full loads replace the target every run — simple and idempotent, right for small or change-opaque sources; incremental loads process only changed rows and are mandatory at scale.
+  - Must know: A watermark load filters between the old watermark and a new upper bound read from the source before the copy, and saves that bound only on the copy's success path — never the clock, never the last row written.
 - [ ] **Ingest and transform batch data**
   <br>Choosing an appropriate data store; choosing between Dataflows Gen2, notebooks, KQL, and T-SQL for data transformation; creating and managing OneLake shortcuts; implementing mirroring; ingesting data by using pipelines; transforming data by using PySpark, SQL, and KQL; denormalizing data; grouping and aggregating data; handling duplicate, missing, and late-arriving data.
   - 📖 Lesson: [Batch Ingestion in Fabric: Data Stores, Shortcuts, Mirroring, and Pipelines](https://www.savemycert.com/revision/fabric-data-engineer-associate/fabric-batch-ingestion-shortcuts-mirroring/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide)
-  - Must know: Store choice is workload plus language: Lakehouse for Spark and files, Warehouse for full T-SQL DML and multi-table transactions, Eventhouse for telemetry queried with KQL, semantic model as the BI layer — and the Lakehouse SQL analytics endpoint is read-only.
+  - Must know: Store choice is workload plus language: Lakehouse for Spark and files, Warehouse for full T-SQL DML and multi-table transactions, Eventhouse for telemetry queried with KQL, semantic model as the BI layer — and the Lakehouse SQL analytics endpoint is read-only. A Warehouse can read Lakehouse and mirrored tables by three-part name and INSERT ... SELECT the result into its own tables, but cannot modify them.
   - Must know: Tool choice follows persona and scale: Dataflows Gen2 for low-code Power Query users, notebooks for large or complex code-first transforms, T-SQL for Warehouse-centric SQL teams, KQL for shaping event data in an Eventhouse.
 - [ ] **Ingest and transform streaming data**
   <br>Choosing an appropriate streaming engine; choosing between native tables and OneLake shortcuts in Real-Time Intelligence, and between Query acceleration for OneLake shortcuts and standard OneLake shortcuts; processing data by using Eventstreams, Spark structured streaming, and KQL; creating windowing functions.
   - 📖 Lesson: [Streaming Data in Fabric: Eventstreams, Spark, and Real-Time Intelligence](https://www.savemycert.com/revision/fabric-data-engineer-associate/fabric-streaming-eventstreams-real-time-intelligence/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide)
-  - Must know: Match the engine to the workload: Eventstream for no-code capture and routing, Spark structured streaming for code-first complex transformation into Delta tables, KQL in an Eventhouse for interactive time-series analytics, dashboards, and alerting.
-  - Must know: Eventstreams connect sources (Azure Event Hubs, Azure IoT Hub, CDC, custom endpoints) through no-code operators — filter, manage fields, aggregate, group by, join, union, expand — to destinations: Eventhouse, Lakehouse, derived stream, custom endpoint, or Activator.
+  - Must know: Match the engine to the workload: Eventstream for no-code capture, enrichment, and routing; Spark structured streaming for code-first logic, environment Python packages, and stateful work into Delta tables; KQL in an Eventhouse for interactive time-series analytics, dashboards, and alerting. Dataflow Gen2 is batch and a Warehouse is neither an Eventstream destination nor a Real-Time Dashboard source.
+  - Must know: Eventstream operators: Filter, Manage fields, Aggregate, Group by (windows), Expand (one row per array element), Union, Join (stream-to-stream or against Lakehouse reference data with periodic refresh, inner or left outer), and SQL. Filtering before an Eventhouse needs the event-processing-before-ingestion mode.
 
 ### Domain 3: Monitor and optimize an analytics solution
 
@@ -118,18 +118,18 @@ Tick each topic off once you can explain it without notes. The "Must know" facts
 - [ ] **Monitor Fabric items**
   <br>Monitoring data ingestion; monitoring data transformation; monitoring semantic model refresh; configuring alerts.
   - 📖 Lesson: [Monitor Fabric Items: Monitoring Hub, Refresh History, and Activator Alerts](https://www.savemycert.com/revision/fabric-data-engineer-associate/fabric-monitoring-ingestion-refresh-alerts/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide)
-  - Must know: The Monitoring hub is the cross-workspace triage surface for job run history — pipelines, Dataflow Gen2, notebooks, Spark job definitions, and semantic model refreshes.
-  - Must know: Pipeline diagnostics live at the activity level: status, input/output JSON, error codes, retries, and rerun-from-failed-activity.
+  - Must know: The Monitoring hub (Monitor hub in the new preview) is the cross-workspace triage list for job runs; it drills into item run details but does not analyse capacity or monitor streams.
+  - Must know: Activity input shows the configuration with expressions already evaluated; output shows results. Copy activity details give rows read/written, throughput and per-stage duration, which Delta table history cannot.
 - [ ] **Identify and resolve errors**
   <br>Identifying and resolving pipeline errors, Dataflow Gen2 errors, notebook errors, Eventhouse errors, Eventstream errors, T-SQL errors, and OneLake shortcut errors.
   - 📖 Lesson: [Identify and Resolve Fabric Errors: Pipelines, Dataflows, Notebooks, and More](https://www.savemycert.com/revision/fabric-data-engineer-associate/fabric-troubleshooting-pipeline-dataflow-errors/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide)
   - Must know: Classify every failure into one of five classes — authentication, connectivity, schema/data, resource, or logic — and fix the class, not the symptom.
-  - Must know: Pipelines fail at the activity level: read the error details and evaluated input JSON, reserve retry policies for transient classes, and rerun from the failed activity.
+  - Must know: Pipelines fail at the activity level: read the error and the input/output JSON, pair a realistic timeout (default 12 hours) with retries for transient faults, rerun from the failed activity, and drill into a child notebook through its Spark application detail page.
 - [ ] **Optimize performance**
   <br>Optimizing a Lakehouse table; optimizing a pipeline; optimizing a data warehouse; optimizing Eventstreams and Eventhouses; optimizing Spark performance; optimizing query performance.
   - 📖 Lesson: [Optimizing Performance in Fabric: Lakehouse, Spark, Warehouse and Queries](https://www.savemycert.com/revision/fabric-data-engineer-associate/fabric-optimize-lakehouse-spark-warehouse-performance/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide)
-  - Must know: The small-file problem is the top Lakehouse performance killer: fix it with OPTIMIZE bin compaction, keep it fixed with scheduled maintenance, and reclaim old files with VACUUM.
-  - Must know: V-Order is a write-time Parquet optimization that dramatically speeds Direct Lake and SQL reads — the standard trade of slightly slower writes for much faster reads.
+  - Must know: Small active files are the top Lakehouse killer: OPTIMIZE compacts them; optimize write and auto compaction prevent them; auto compaction runs inside the writing job, so strict-latency streams use a separately scheduled OPTIMIZE.
+  - Must know: V-Order speeds Direct Lake and SQL reads but is off by default in new workspaces (writeHeavy profile); table property and session settings affect future writes only, and OPTIMIZE ... VORDER rewrites existing files.
 
 ## How to study for DP-700
 

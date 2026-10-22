@@ -8,35 +8,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Implement and manage an analytics solution*
 
-**A data engineer opens a new notebook in a Microsoft Fabric workspace and needs a Spark session to start in seconds, without configuring any compute in advance. Which Spark compute option meets this requirement with the LEAST administrative effort?** Choose one.
+**A data engineer opens a new notebook in a Fabric workspace for ad hoc exploration and wants the Spark session to be ready within seconds. The workspace admin has not configured any compute for the workspace yet. Which compute choice meets this need with the least administrative effort?** Choose one.
 
-- **a.** Create a custom Spark pool with autoscale enabled.
-- **b.** Attach a custom environment with additional libraries to the notebook.
-- **c.** Create an Apache Airflow job to launch the notebook.
-- **d.** Use the workspace's starter pool.
+- **a.** Create a single-node custom pool for the notebook to cut the nodes to start.
+- **b.** Create a custom Spark pool with autoscale as the workspace's default pool.
+- **c.** Attach an environment with the team's extra libraries to the new notebook.
+- **d.** Run the notebook on the starter pool created along with the workspace.
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: d**
 
-- **a** ❌ Custom pools give you control over node size and scale, but their clusters are provisioned on demand, so session startup takes minutes and they require configuration first.
-- **b** ❌ Environments package libraries and Spark settings; attaching one with custom libraries can actually slow session startup because the pool must be personalized on demand.
-- **c** ❌ Apache Airflow jobs orchestrate DAG-based workflows; they do not change how quickly an interactive notebook Spark session starts.
-- **d** ✅ Starter pools are prehydrated, always-ready Spark clusters that Fabric manages for you, so sessions typically start in seconds with zero configuration.
+- **a** ❌ Single-node custom pools are real, but they are still custom pools: the node is provisioned when the session starts, so fewer nodes does not mean a prewarmed start.
+- **b** ❌ A custom pool must be configured first and its nodes are provisioned on demand, so sessions take minutes (about three) to start rather than seconds.
+- **c** ❌ Environments add libraries, not speed. Installing custom libraries personalizes the session at startup, which makes the session slower to become ready, and it is extra setup work.
+- **d** ✅ Correct. Every workspace gets a starter pool automatically: prehydrated, medium-size live nodes that start a session in roughly 5-10 seconds with nothing to configure.
 
-**The concept.** Fabric offers two kinds of Spark pools: starter pools (prehydrated, Microsoft-managed live clusters) and custom pools (user-defined node size, autoscale, and executor settings).
+**The concept.** Fabric creates a starter pool for every workspace: a prehydrated live pool of medium nodes that starts Spark sessions in seconds. Custom pools trade that speed for control over node size, family and scaling.
 
-**Why this is correct.** The starter pool is the default compute for a workspace and is kept warm by Fabric, so an interactive session begins in seconds with no setup — exactly the least-effort, fastest-start option. A custom pool must be defined first and its nodes are provisioned when the session starts, which typically takes a few minutes. An Airflow job is an orchestration tool and irrelevant to session startup speed, and attaching an environment with extra libraries adds personalization time rather than removing it.
+**Why this is correct.** The deciding facts are 'within seconds' and 'nothing configured'. Only the starter pool is already warm and needs no setup. Any custom pool, even a single-node one, is provisioned when a session starts and takes minutes. Attaching an environment with extra libraries adds work and lengthens startup because the libraries are installed into the session.
 
 **How to reason it out**
 
-1. Identify the requirement: instant session start plus no upfront compute configuration.
-2. Recall that starter pools are always-on, prehydrated clusters managed by Fabric with default medium node sizing.
-3. Recall that custom pools trade startup speed for control: they are created in workspace Spark settings and spin up on demand.
-4. Eliminate orchestration (Airflow) and library packaging (environments) because neither is a compute-startup feature.
+1. Identify the requirement: interactive work, session ready in seconds, no prior setup.
+2. Recall which compute is prehydrated: only the starter pool.
+3. Rule out custom pools of any size, since they cold-start.
+4. Rule out library customization, since it adds setup and startup time.
 
-> **Exam tip:** Choose the starter pool for instant, zero-config Spark sessions; choose a custom pool when you need specific node sizes or scaling behavior.
+> **Exam tip:** Seconds to start with no setup = the starter pool; any custom pool or custom-library install costs startup time.
 
 </details>
 
@@ -48,35 +48,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Implement and manage an analytics solution*
 
-**A Spark workload in a Fabric workspace performs wide joins over large datasets and is spilling to disk because executors run out of memory. The team wants Spark compute with a memory-optimized node family and a larger node size. What should you configure?** Choose one.
+**A nightly Spark job in a Fabric workspace performs wide joins and spills to disk because each executor runs short of memory. Adding more executors has not helped. The workspace uses its default compute, and the capacity allows workspace-level pool customization. What should the workspace admin change?** Choose one.
 
-- **a.** A OneLake shortcut to reduce the volume of data read by the join.
-- **b.** A custom Spark pool in the workspace Spark settings with the required node family and size.
-- **c.** A default environment that pins a newer Spark runtime version.
-- **d.** High concurrency mode on the starter pool.
+- **a.** Turn on high concurrency so the job shares a session with other notebooks.
+- **b.** Create a custom pool with a larger node size and run the job on that pool.
+- **c.** Raise the starter pool's maximum node count and maximum executor count.
+- **d.** Pin a newer Spark runtime in the workspace default environment for the job.
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: b**
 
-- **a** ❌ Shortcuts virtualize data locations to avoid copying data; they do not reduce the memory a join needs at execution time.
-- **b** ✅ Custom pools let you choose the node family (memory optimized) and node size (Small through XX-Large), which is exactly what this memory-bound workload needs.
-- **c** ❌ An environment controls runtime version, libraries, and Spark properties, but the underlying node hardware profile comes from the pool, not the environment's runtime choice.
-- **d** ❌ High concurrency mode shares one Spark session across multiple notebooks; it does not change node family or node size.
+- **a** ❌ High concurrency shares one session across notebooks to save startup time; it gives no executor more memory, and sharing would add memory pressure.
+- **b** ✅ Correct. Executor memory follows node size. A custom pool lets the admin pick a larger (memory-optimized) node so each executor has more memory, which is what a spilling wide join needs.
+- **c** ❌ Admins can raise a starter pool's maximum nodes and executors, but its nodes stay medium. More executors of the same size has already failed to stop the per-executor spill.
+- **d** ❌ The runtime version changes Spark, Delta and library versions, not the memory available to each executor.
 
-**The concept.** Custom Spark pools in Fabric workspace settings define the hardware profile of Spark compute: node family, node size, autoscale range, and dynamic executor allocation.
+**The concept.** Starter pools use fixed medium nodes (admins can only adjust their maximum nodes and executors). Custom pools let the admin choose the node family and size, which sets the memory available to each executor.
 
-**Why this is correct.** Only a custom pool lets you pick a memory-optimized node family and a larger node size, directly addressing executor memory pressure. High concurrency mode is about session sharing, not sizing. An environment configures software (runtime, libraries, Spark properties), not hardware. A shortcut changes where data is read from, not how much memory the computation consumes.
+**Why this is correct.** The symptom is per-executor memory, and the stem rules out scaling out. Only a bigger node gives each executor more memory, and node size can only be chosen on a custom pool, which the capacity permits here. Raising starter-pool limits adds more medium executors; high concurrency and runtime versions don't change executor memory.
 
 **How to reason it out**
 
-1. Diagnose the problem as insufficient executor memory (disk spill during wide joins).
-2. Map the fix to compute hardware: node family and node size are pool-level properties.
-3. In workspace settings, open Data Engineering/Science > Spark settings and create a new pool with the memory-optimized family and a larger node size.
-4. Set the notebook or Spark job definition to use the new pool and re-run the workload.
+1. Classify the problem: each executor lacks memory (scale up), not too few executors (scale out).
+2. Note that the stem says scaling out has not helped.
+3. Recall that node size is fixed on the starter pool and selectable on a custom pool.
+4. Confirm the capacity allows workspace custom pools, then create one with larger nodes.
 
-> **Exam tip:** Node family and node size are configured on a custom Spark pool — environments configure software, pools configure hardware.
+> **Exam tip:** More memory per executor = bigger nodes = a custom pool; starter pools only scale out on medium nodes.
 
 </details>
 
@@ -88,35 +88,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Implement and manage an analytics solution*
 
-**In Fabric Spark pool configuration, what is the difference between autoscale and dynamic executor allocation?** Choose one.
+**A workspace admin creates a custom Spark pool and turns on both autoscale and dynamic executor allocation. A developer asks what each of the two settings actually adjusts while jobs run. Which statement is accurate?** Choose one.
 
-- **a.** Autoscale applies only to starter pools, while dynamic allocation applies only to custom pools.
-- **b.** Autoscale adjusts the number of nodes in the pool based on demand, while dynamic allocation adjusts the number of executors given to an individual Spark application.
-- **c.** Autoscale scales the Fabric capacity's capacity units, while dynamic allocation scales OneLake storage.
-- **d.** Autoscale changes the node size automatically, while dynamic allocation changes the node family.
+- **a.** Autoscale adds capacity units to the Fabric SKU; dynamic allocation adds driver memory.
+- **b.** Autoscale changes the pool's node count; dynamic allocation changes a job's executor count.
+- **c.** Autoscale picks the node size; dynamic allocation picks the node family per job.
+- **d.** Autoscale changes a job's executor count; dynamic allocation changes the pool's node count.
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: b**
 
-- **a** ❌ Both settings are configurable on custom pools; starter pools come with defaults managed by Fabric rather than being the exclusive home of autoscale.
-- **b** ✅ This is the correct distinction: autoscale is a pool-level node count range, and dynamic allocation is an application-level executor count range.
-- **c** ❌ Capacity SKU sizing and OneLake storage are unrelated to Spark pool scaling; OneLake storage is elastic and not something you scale per pool.
-- **d** ❌ Neither feature changes node size or family; those are fixed when the pool is defined and require editing the pool to change.
+- **a** ❌ Capacity units come from the purchased SKU and driver memory from the node size; neither is scaled by these pool settings.
+- **b** ✅ Correct. Autoscale acquires and releases nodes within the pool's minimum and maximum; dynamic allocation lets each Spark application request or release executors within its bounds.
+- **c** ❌ Node size and family are fixed when the pool is defined; neither setting changes them at run time.
+- **d** ❌ This swaps the two settings: executors are managed per application by dynamic allocation, and nodes by the pool's autoscale.
 
-**The concept.** Fabric Spark pools expose two scaling controls: autoscale (minimum and maximum number of nodes the pool can grow to) and dynamic executor allocation (how many executors a single Spark application can claim as its workload changes).
+**The concept.** Custom Spark pools have two independent scaling controls: autoscale (how many nodes the pool holds, between a min and max) and dynamic executor allocation (how many executors a single Spark application uses, within bounds).
 
-**Why this is correct.** Autoscale governs the pool's node count within a configured range as overall demand changes, whereas dynamic allocation governs executors per Spark application so a job can grab more parallelism when stages demand it and release it afterwards. The distractors confuse these with node sizing (fixed per pool definition), pool types (both settings live on custom pools), and capacity or storage scaling (managed at completely different layers).
+**Why this is correct.** Autoscale works at the pool level, adding nodes up to the configured maximum and retiring them after jobs finish. Dynamic allocation works at the application level, sizing a job's executor count to the data volume. The swapped statement is the common confusion. Node size, family, capacity units and driver memory are not run-time settings of either feature.
 
 **How to reason it out**
 
-1. Remember the two layers: the pool provides nodes; each Spark application receives executors that run on those nodes.
-2. Configure autoscale by setting minimum and maximum node counts on the custom pool.
-3. Configure dynamic allocation by setting the executor range an application may use.
-4. When jobs queue or under-parallelize, tune the node range; when a single job's stages are uneven, tune executor allocation.
+1. Separate the two scopes: the pool (nodes) and the application (executors).
+2. Map autoscale to the pool's node count between min and max.
+3. Map dynamic allocation to a job's executor count.
+4. Reject options that change node size, family or capacity, which are fixed by configuration or the SKU.
 
-> **Exam tip:** Autoscale = nodes for the pool; dynamic allocation = executors for one Spark application.
+> **Exam tip:** Autoscale = nodes in the pool; dynamic allocation = executors in a job.
 
 </details>
 
@@ -128,35 +128,36 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Implement and manage an analytics solution*
 
-**A data engineering team wants version history, code review through pull requests, and the ability to roll back changes for the notebooks and pipelines in their Fabric workspace. Which Fabric feature should they configure first?** Choose one.
+**A data engineering team edits notebooks and pipelines directly in a shared Fabric workspace. After a bad edit broke the nightly load, the lead wants each change reviewed by a colleague before it lands, a record of who changed what, and the ability to restore an earlier version of an item. What should the team set up first?** Choose one.
 
-- **a.** Sensitivity labels on every notebook and pipeline.
-- **b.** Git integration, connecting the workspace to a branch in Azure DevOps or GitHub.
-- **c.** OneLake availability on the workspace's lakehouses.
-- **d.** A deployment pipeline with development, test, and production stages.
+- **a.** Give the team the Contributor role and keep the Admin role for the lead who reviews.
+- **b.** Connect the workspace to a branch in an Azure DevOps or GitHub repository.
+- **c.** Rely on the workspace recycle bin to restore items that were deleted or overwritten.
+- **d.** Create a deployment pipeline that promotes the workspace through test and production.
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: b**
 
-- **a** ❌ Sensitivity labels classify and protect content; they do not track versions or enable review workflows.
-- **b** ✅ Git integration syncs workspace item definitions with a Git branch, which is what enables commit history, pull requests, and rollback.
-- **c** ❌ OneLake availability exposes data in Delta format for other engines; it has nothing to do with versioning item definitions.
-- **d** ❌ Deployment pipelines promote content between stages; they provide no commit history, pull requests, or source-control rollback.
+- **a** ❌ Workspace roles control who may edit. They neither record a change history nor hold edits back for review, so the bad edit would still land directly.
+- **b** ✅ Correct. Git integration turns every change into a commit on a branch: commits record who changed what, pull requests give review before a change merges, and an earlier commit can be restored into the workspace.
+- **c** ❌ The recycle bin brings back deleted items. It keeps no version history of edits and offers no review step, so an overwritten notebook cannot be rolled back with it.
+- **d** ❌ A deployment pipeline promotes content between stage workspaces. It has no commit history, no pull-request review and no way to restore an earlier version of a single item.
 
-**The concept.** Fabric Git integration connects a workspace to a branch in Azure DevOps or GitHub, serializing supported item definitions into the repository so standard source-control practices apply.
+**The concept.** Fabric Git integration connects a workspace to a branch in Azure DevOps or GitHub and serializes supported item definitions as files, so normal source-control practice (history, pull-request review, revert) applies to Fabric items.
 
-**Why this is correct.** Version history, pull-request review, and rollback are Git capabilities, so the team needs the workspace connected to a Git branch. Deployment pipelines solve a different lifecycle problem — promoting content across dev/test/prod — and provide no source control. OneLake availability and sensitivity labels are data-exposure and governance features respectively, unrelated to versioning.
+**Why this is correct.** History, review before a change lands and restoring an earlier version are all source-control capabilities, which Fabric provides through Git integration. A deployment pipeline is the tempting distractor because it is also a lifecycle feature, but it solves promotion between environments, not versioning within one. The recycle bin restores deleted items only, and workspace roles decide who can edit without tracking or gating edits.
 
 **How to reason it out**
 
-1. In workspace settings, open Git integration and sign in to the Git provider.
-2. Select the organization/project (or account), repository, branch, and optionally a folder for the workspace to sync with.
-3. Commit workspace changes to the branch and use pull requests for review before merging.
-4. Use Git history to inspect or revert changes, then update the workspace from the branch.
+1. List the needs: review before merge, change history, restore an earlier version.
+2. Recognise all three as source-control capabilities.
+3. Rule out the deployment pipeline: it promotes between stages and keeps no item history.
+4. Rule out the recycle bin and roles: neither versions edits or gates them for review.
+5. Connect the workspace to a Git branch and work through pull requests.
 
-> **Exam tip:** Git integration is Fabric's source-control layer — connect the workspace to a branch to get history, reviews, and rollback.
+> **Exam tip:** History, review and rollback of Fabric items come from Git integration; deployment pipelines only promote content between stages.
 
 </details>
 
@@ -247,35 +248,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Implement and manage an analytics solution*
 
-**What is the primary purpose of an environment item in Microsoft Fabric?** Choose one.
+**A data engineering team wants its notebooks and Spark job definitions to share one reviewed set of PyPI packages, an in-house wheel file and several Spark properties. The set must be managed as a single Fabric item that each notebook or job can attach. What should the team create?** Choose one.
 
-- **a.** To define row-level security rules that apply to every lakehouse in the workspace.
-- **b.** To store the DAG files used by an Apache Airflow job.
-- **c.** To isolate development, test, and production workspaces from each other.
-- **d.** To package a reusable set of Spark libraries, Spark properties, runtime version, and compute settings that notebooks and Spark job definitions can attach to.
+- **a.** A custom Spark pool configured with the libraries and properties.
+- **b.** A Spark job definition that installs the libraries before each run.
+- **c.** A lakehouse whose Files folder stores the wheel and a config file.
+- **d.** An environment item holding the libraries and Spark properties.
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: d**
 
-- **a** ❌ Row-level security is a data security feature configured on the data items themselves, not something an environment item defines.
-- **b** ❌ Airflow DAG files live inside the Apache Airflow job item; environments configure Spark, not Airflow DAG storage.
-- **c** ❌ Environment-per-stage isolation is the job of separate workspaces and deployment pipelines, not the Fabric environment item.
-- **d** ✅ An environment is exactly this: a shareable, versioned bundle of runtime, libraries, Spark properties, and pool selection.
+- **a** ❌ Fabric custom pools define nodes and scaling only. Libraries and Spark properties live in environments, not on pools.
+- **b** ❌ A Spark job definition runs one main file as a batch job; it is not something other notebooks attach to, and installing on every run is slow.
+- **c** ❌ Storing the files somewhere does not install them; each notebook would still have to install and configure them itself.
+- **d** ✅ Correct. An environment packages a runtime version, public and custom libraries and Spark properties, and notebooks and Spark job definitions attach to it.
 
-**The concept.** A Fabric environment is a workspace item that bundles the Spark runtime version, public and custom libraries, Spark properties, and the compute (pool) selection into a reusable configuration.
+**The concept.** An environment is the Fabric item that bundles a Spark runtime version, public and custom libraries and Spark properties for notebooks and Spark job definitions to attach.
 
-**Why this is correct.** Environments exist so teams stop installing libraries inline in every notebook: attach the environment and every attached notebook or Spark job definition gets the same runtime, libraries, and Spark settings. The distractors describe other features — dev/test/prod separation belongs to workspaces plus deployment pipelines, row-level security belongs to the data layer, and Airflow DAGs are stored within the Airflow job item.
+**Why this is correct.** The requirement is a single attachable item holding libraries and Spark properties: that is an environment. Pools in Fabric carry compute settings only (unlike Synapse, where pools held libraries). A Spark job definition is a runnable job, and a lakehouse folder only stores files.
 
 **How to reason it out**
 
-1. Create an environment item in the workspace and choose the Spark runtime version.
-2. Add public libraries (for example from PyPI) and upload any custom packages.
-3. Set Spark properties and select the pool the environment should use, then publish the environment.
-4. Attach the environment to notebooks or Spark job definitions, or set it as the workspace default.
+1. List what must be shared: packages, a custom wheel, Spark properties.
+2. Note it must be one attachable item.
+3. Recall where Fabric keeps libraries and Spark properties: environments.
+4. Reject compute-only (pool), runnable (job definition) and storage-only (lakehouse) items.
 
-> **Exam tip:** Environments make Spark configuration reusable: runtime + libraries + properties + pool in one attachable item.
+> **Exam tip:** Libraries + Spark properties + runtime in one attachable item = a Fabric environment.
 
 </details>
 
@@ -287,35 +288,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Ingest and transform data*
 
-**A data engineer loads a 2 TB sales table from Azure SQL Database into a Fabric Lakehouse every night. Only about 0.5% of rows change each day, and the source table has a LastModifiedDate column that is reliably updated on every insert and update. Which loading pattern is MOST efficient?** Choose one.
+**A data engineer copies a 2 TB sales table from Azure SQL Database into a Fabric Lakehouse every night. About 0.5% of rows are inserted or updated each day, and the source's LastModifiedDate column is set on every insert and update. The Lakehouse table must reflect each night's inserts and updates. Which loading pattern is MOST efficient?** Choose one.
 
-- **a.** A streaming load that pushes every source transaction into an Eventhouse in real time
-- **b.** A full load that truncates the Lakehouse table and reloads all 2 TB every night
-- **c.** An incremental load that uses LastModifiedDate as a watermark column to select only rows changed since the previous run
-- **d.** A row-by-row comparison that hashes every source row and compares it with every destination row each night
+- **a.** Append the rows whose LastModifiedDate falls on the current calendar date to the Lakehouse table each night
+- **b.** Hash every source row each night and compare the hashes with the Lakehouse rows to find which ones changed
+- **c.** Copy only the rows whose LastModifiedDate is later than the value stored after the previous run, then merge them
+- **d.** Truncate the Lakehouse table each night and reload every row from the source table, including LastModifiedDate
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: c**
 
-- **a** ❌ Incorrect. This is a nightly batch requirement, and an Eventhouse targets real-time event and telemetry analytics with KQL. Introducing streaming infrastructure for a once-a-day batch copy adds complexity without benefit.
-- **b** ❌ Incorrect. A full load works but is wasteful here: it moves 2 TB nightly to refresh a fraction of a percent of the data. Full loads suit small tables or sources with no reliable change indicator, not this scenario.
-- **c** ✅ Correct. With a reliable last-modified column, an incremental (high-water-mark) load copies only the ~0.5% of rows that changed, dramatically reducing data movement and load time compared with reloading 2 TB nightly.
-- **d** ❌ Incorrect. Full-table hash comparison still reads all 2 TB from the source every run to compute the hashes, so it does not reduce the expensive part of the load. It is a fallback for sources with no change-tracking column, which this source has.
+- **a** ❌ Filtering on the calendar date instead of a stored watermark misses rows changed after the previous run but before midnight, and appending updated rows creates a second copy of each one instead of updating it.
+- **b** ❌ Hash comparison still reads all 2 TB from the source every run, so it does not reduce the expensive part of the load. It is a fallback for sources with no change indicator, and this source has one.
+- **c** ✅ A watermark load filters on the maintained LastModifiedDate column, so each run moves only the changed rows, and merging applies updates in place instead of duplicating them.
+- **d** ❌ A full reload is correct but moves 2 TB each night to capture roughly 10 GB of change. It suits small tables or sources with no change indicator; this source has a reliable one.
 
-**The concept.** Incremental loading with a watermark (high-water-mark) column copies only rows created or changed since the previous run, using a monotonically increasing column such as a last-modified timestamp or an incrementing ID.
+**The concept.** Incremental loading with a watermark (high-water-mark) column copies only rows created or changed since the previous run, using a reliably maintained, increasing column such as a last-modified timestamp.
 
-**Why this is correct.** The source exposes a reliably maintained LastModifiedDate column, which is exactly the prerequisite for the watermark pattern. The pipeline stores the highest watermark value it has loaded, and each run filters the source with WHERE LastModifiedDate > <stored watermark>, moving only the changed 0.5% of rows. A full reload moves 2 TB to capture roughly 10 GB of change, hash comparison still scans the whole source, and streaming solves a latency problem this nightly batch job does not have.
+**Why this is correct.** The source has a LastModifiedDate column that is set on every insert and update, which is the prerequisite for the watermark pattern. The pipeline stores the highest value it has loaded, extracts rows above it, and merges them so updated rows replace their earlier versions. A full reload and a hash comparison both read the whole 2 TB table, and a calendar-date append both misses late changes and duplicates updated rows.
 
 **How to reason it out**
 
-1. Check whether the source has a reliably updated, monotonically increasing column (timestamp or ID); if yes, the watermark pattern applies.
-2. Persist the maximum watermark value loaded in each run, then filter the next extraction with WHERE watermark_column > stored_value.
-3. Merge or append the extracted delta into the Lakehouse Delta table, then update the stored watermark to the new maximum.
-4. Reserve full loads for small tables or sources with no trustworthy change indicator.
+1. Check whether the source has a reliably maintained, increasing change column; here LastModifiedDate qualifies.
+2. Store the highest LastModifiedDate loaded so far in a control table.
+3. Each run, extract rows above the stored value and merge them into the target on the business key.
+4. Save the new maximum LastModifiedDate from the extracted rows for the next run.
 
-> **Exam tip:** When a source has a reliable last-modified or incrementing column, use it as a watermark and load only the delta.
+> **Exam tip:** Large table + reliable change column = watermark incremental load; reserve full reloads for small or change-opaque sources.
 
 </details>
 
@@ -327,35 +328,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Ingest and transform data*
 
-**A data engineer ingests a 3,000-row currency reference table into a Fabric Lakehouse once per day. The source system has no last-modified column, no change tracking, and rows can be updated or deleted at any time. Which loading pattern should the engineer use?** Choose one.
+**A data engineer ingests a 3,000-row currency reference table into a Fabric Lakehouse once per day from a vendor API that returns the complete current list. The list has no last-modified column, and currencies can be renamed or removed at any time. After each run, the Lakehouse table must match the vendor list exactly. Which loading pattern should the engineer use?** Choose one.
 
-- **a.** Change data capture reading the source transaction log
-- **b.** An incremental load driven by a watermark column
-- **c.** A full load that replaces the destination table with the complete source table on every run
-- **d.** An append-only load that adds the daily extract to the existing table
+- **a.** Copy the rows whose CurrencyCode sorts after the highest CurrencyCode already stored in the table
+- **b.** Append each day's complete extract to the Lakehouse table and filter on the latest load date at query time
+- **c.** Overwrite the Lakehouse table with each day's complete extract from the vendor API
+- **d.** MERGE each day's complete extract on CurrencyCode, updating matched rows and inserting new ones
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: c**
 
-- **a** ❌ Incorrect. CDC would capture all changes including deletes, but it requires the source to support and enable log-based change capture. For a 3,000-row table, configuring CDC is unnecessary engineering overhead when a full reload takes seconds.
-- **b** ❌ Incorrect. The watermark pattern requires a reliably increasing change-indicator column, which this source does not have. It also cannot detect deletes, which occur in this source.
-- **c** ✅ Correct. The table is tiny and the source offers no reliable way to identify changes or deletes. Reloading all 3,000 rows is trivially cheap, guarantees the destination exactly matches the source (including deletions), and keeps the pipeline simple.
-- **d** ❌ Incorrect. Appending each daily extract would duplicate every unchanged row day after day and would never remove deleted rows, leaving the destination permanently incorrect.
+- **a** ❌ A currency code is not a change indicator: renamed or removed currencies never sort after the stored value, so this filter misses every update and delete.
+- **b** ❌ Appending works only if every query filters on the latest load date, so the table itself never matches the list, and it grows by 3,000 rows a day for no benefit.
+- **c** ✅ For a small table with no change indicator, a full load that replaces the table is simple, cheap and self-healing: removed currencies disappear and renamed ones are corrected every run.
+- **d** ❌ This upsert updates and inserts correctly but has no action for currencies that are no longer in the list, so removed currencies stay in the table and it no longer matches the source.
 
-**The concept.** Full loads replace the entire destination table each run. They are the right choice when the table is small, when the source offers no reliable change indicator, or when hard deletes must be reflected and cannot otherwise be detected.
+**The concept.** A full load replaces the destination with the complete source on every run. It is the right pattern when the source is small and offers no reliable way to detect change, because it captures inserts, updates and deletes without any change-tracking machinery.
 
-**Why this is correct.** Incremental patterns depend on being able to identify what changed; this source has no watermark column and no change tracking, and it hard-deletes rows. A full daily reload of 3,000 rows is effectively free, is idempotent, and always leaves the destination as an exact snapshot of the source. The sophistication of CDC or watermarking buys nothing at this scale and the append option actively corrupts the data.
+**Why this is correct.** With 3,000 rows and no change column, reloading costs almost nothing and guarantees an exact copy. The tempting MERGE upsert handles inserts and updates but misses removals unless it also deletes target rows that are not in the source. A business-key "watermark" is not a change indicator, and appending daily snapshots never makes the table itself match the list.
 
 **How to reason it out**
 
-1. Assess table size and change-detection options: no watermark column, no CDC, deletes present, tiny table.
-2. Choose a full load: truncate-and-reload or overwrite the Delta table with each daily extract.
-3. Schedule the pipeline daily; the run cost is negligible at this row count.
-4. Revisit the pattern only if the table grows large enough that a full reload becomes expensive.
+1. Check the table size: 3,000 rows is trivial to reload.
+2. Check for a change indicator: there is none, so a watermark load cannot work.
+3. Check the delete requirement: removed currencies must disappear, which an insert-and-update MERGE does not do.
+4. Choose a full overwrite, which handles inserts, updates and deletes in one step.
 
-> **Exam tip:** Small reference tables with no change tracking are best handled with a simple full reload, which also naturally handles deletes.
+> **Exam tip:** Small table, no change indicator, deletes must be reflected = full load (overwrite).
 
 </details>
 
@@ -367,35 +368,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Ingest and transform data*
 
-**A Fabric pipeline performs an incremental load using the high-water-mark pattern against a source table's ModifiedAt column. After successfully loading a batch of rows into the Lakehouse, what value should the pipeline persist as the new watermark for the next run?** Choose one.
+**A Fabric pipeline loads a source table incrementally by filtering on its ModifiedAt column with no upper bound. The Copy activity takes about 40 minutes, and the source keeps receiving updates while it runs. After the rows are loaded into the Lakehouse, which value should the pipeline store as the watermark for the next run?** Choose one.
 
-- **a.** The wall-clock time at which the pipeline run started
-- **b.** The minimum ModifiedAt value among the rows that were just loaded
-- **c.** The number of rows loaded in the batch
-- **d.** The maximum ModifiedAt value among the rows that were just loaded
+- **a.** The ModifiedAt value of the final row that the Copy activity wrote to the destination
+- **b.** The current UTC time on the pipeline, captured when the Copy activity finishes
+- **c.** The lowest ModifiedAt value among the rows that the Copy activity extracted
+- **d.** The highest ModifiedAt value among the rows that the Copy activity extracted
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: d**
 
-- **a** ❌ Incorrect. Pipeline start time and source ModifiedAt values come from different clocks. Clock skew or source transactions committed during the run with earlier ModifiedAt values can cause rows to be permanently skipped.
-- **b** ❌ Incorrect. Using the minimum would cause the next run to re-select almost the entire previous batch, reprocessing already-loaded rows on every run and defeating the purpose of incremental loading.
-- **c** ❌ Incorrect. A row count says nothing about which changes have been captured. The watermark must be a value comparable against the change-indicator column, not a volume metric.
-- **d** ✅ Correct. Persisting the highest change-indicator value actually loaded means the next run selects rows strictly newer than everything already captured, so no committed change is skipped and none is unnecessarily re-read.
+- **a** ❌ A copy does not write rows in ModifiedAt order, so the last row written can be older than other extracted rows; storing it re-reads some rows and is not a reliable boundary.
+- **b** ❌ Rows changed during the 40-minute copy may not be in the extract, yet their ModifiedAt is earlier than the finish time, so the next run filters them out and they are never loaded. The pipeline clock is also not the source clock.
+- **c** ❌ Nothing is lost, but the next run re-extracts almost the whole batch again, so every run reprocesses data it already loaded.
+- **d** ✅ The highest extracted ModifiedAt is exactly how far the load has got: everything up to it is in the destination, and any later change, including those made during the copy, has a higher value and is picked up next run.
 
-**The concept.** In the high-water-mark pattern, the watermark is the largest change-indicator value successfully loaded. Each run filters the source with WHERE indicator > stored_watermark and then advances the stored value.
+**The concept.** In the high-water-mark pattern the stored watermark is the highest change-indicator value actually loaded, taken from the extracted data in the same column the filter uses.
 
-**Why this is correct.** The watermark must be drawn from the same column used to filter, and it must represent the frontier of what has been captured. The maximum ModifiedAt of the loaded batch is exactly that frontier: everything at or below it is in the destination, and the next run picks up strictly newer rows. Pipeline wall-clock time is unsafe because it is not the source's clock, a row count is not comparable to the filter column at all, and the minimum value would re-read nearly the whole batch every run.
+**Why this is correct.** Taking MAX(ModifiedAt) from the extracted rows ties the watermark to the source's own clock and to what was really captured. A clock time taken after a long copy jumps past changes that happened during the copy and were not in the extract, so they are lost. The minimum value and the last-written row are both safe from loss but re-read data, because neither marks how far the load reached.
 
 **How to reason it out**
 
-1. Read the stored watermark value from a control table or variable at the start of the run.
-2. Extract source rows with WHERE ModifiedAt > stored_watermark and load them into the destination.
-3. Compute MAX(ModifiedAt) over the loaded rows and write it back as the new watermark only after the load succeeds.
-4. Order the update after the load so a failed run naturally retries the same window on the next execution.
+1. Read the stored watermark at the start of the run.
+2. Extract rows with ModifiedAt greater than the stored value.
+3. Load the rows, then compute MAX(ModifiedAt) over the extracted rows.
+4. Persist that maximum in the control table only after the load succeeds.
 
-> **Exam tip:** Advance the watermark to the maximum change-indicator value loaded, and only after the load commits successfully.
+> **Exam tip:** Advance the watermark to the maximum change value you actually extracted, never to the pipeline's clock.
 
 </details>
 
@@ -407,35 +408,36 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Ingest and transform data*
 
-**A team of SQL-focused analysts needs a Fabric data store where they can create tables, run full T-SQL including INSERT, UPDATE, DELETE, and multi-table transactions, and never touch Spark or notebooks. Which data store should they choose?** Choose one.
+**A finance team of SQL developers is building the analytics store that feeds its reporting model. Month-end stored procedures insert, update and delete rows in several tables inside one explicit transaction that has to roll back as a unit if a statement fails. The team does not use Spark. Which Fabric item should hold these tables?** Choose one.
 
-- **a.** A Lakehouse, writing through its SQL analytics endpoint
-- **b.** A semantic model
-- **c.** An Eventhouse with a KQL database
-- **d.** A Warehouse
+- **a.** A Lakehouse, with the procedures run through its SQL analytics endpoint
+- **b.** A mirrored database, with the procedures run through its SQL endpoint
+- **c.** An Eventhouse, with the procedures rewritten as KQL ingestion commands
+- **d.** A Warehouse, with the procedures created and run inside that Warehouse
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: d**
 
-- **a** ❌ Incorrect. The Lakehouse's SQL analytics endpoint is read-only for the Delta tables - the team could SELECT but not INSERT, UPDATE, or DELETE through it. Writes to a Lakehouse go through Spark, which the team wants to avoid.
-- **b** ❌ Incorrect. A semantic model is a reporting layer of measures and relationships for Power BI consumption - it is not a data store you load and mutate with T-SQL DML.
-- **c** ❌ Incorrect. An Eventhouse is optimized for real-time event and telemetry analytics queried with KQL, not for T-SQL transactional DML by SQL analysts.
-- **d** ✅ Correct. The Fabric Warehouse is the T-SQL-native store: it supports full DML and DDL, multi-table transactions, and a pure SQL development experience, exactly matching a SQL-first team.
+- **a** ❌ Incorrect. The Lakehouse SQL analytics endpoint is read-only for Delta tables: SELECT works, but INSERT, UPDATE and DELETE do not. Writing to Lakehouse tables means Spark, which the team does not use.
+- **b** ❌ Incorrect. A mirrored database is a read-only replica of an external source. Its SQL analytics endpoint can query and create views, but it cannot modify the replicated tables.
+- **c** ❌ Incorrect. A KQL database ingests and appends data and is built for telemetry analytics. It does not run T-SQL stored procedures or multi-table transactions with rollback.
+- **d** ✅ Correct. The Fabric Warehouse supports full T-SQL DML and DDL, stored procedures and explicit multi-table transactions, so the month-end logic runs as written and rolls back as a unit.
 
-**The concept.** Choosing a Fabric data store starts with the workload and the team's skills: the Warehouse serves SQL-first teams needing full T-SQL DML and multi-table transactions; the Lakehouse serves Spark-centric and file-based work; the Eventhouse serves real-time KQL analytics; the semantic model serves BI consumption.
+**The concept.** Fabric stores differ in how they are written to. A Warehouse accepts full T-SQL DML with multi-table transactions. A Lakehouse is written by Spark, and its SQL analytics endpoint is read-only. Mirrored databases are read-only replicas, and Eventhouses are written by ingestion.
 
-**Why this is correct.** Every stated requirement - T-SQL DML, transactions, no Spark - points at the Warehouse. The Lakehouse fails the write requirement because its SQL analytics endpoint only reads Delta tables; writing requires Spark notebooks or pipelines. The Eventhouse speaks KQL and targets streaming telemetry. The semantic model is not an ingestion target at all. This store-selection decision pattern (skills plus required operations) is a recurring exam theme.
+**Why this is correct.** The deciding facts are T-SQL writes plus a multi-table transaction with rollback, without Spark. Only the Warehouse offers transactional T-SQL DML over its tables. The Lakehouse and mirrored-database SQL endpoints look similar because both speak T-SQL, but both are read-only for table data. An Eventhouse is ingestion-based and KQL-first.
 
 **How to reason it out**
 
-1. List required operations: full T-SQL DML, DDL, and multi-table transactions.
-2. Note the team constraint: no Spark or notebook development.
-3. Eliminate the Lakehouse (read-only SQL endpoint), Eventhouse (KQL), and semantic model (consumption layer).
-4. Select the Warehouse, whose native interface is exactly full T-SQL.
+1. Note the write language: T-SQL INSERT/UPDATE/DELETE.
+2. Note the transactional requirement: several tables, roll back together.
+3. Eliminate read-only T-SQL surfaces (Lakehouse and mirrored database SQL endpoints).
+4. Eliminate the KQL store, which has no T-SQL transactions.
+5. Choose the Warehouse.
 
-> **Exam tip:** SQL-first teams needing full T-SQL writes and transactions belong in a Fabric Warehouse.
+> **Exam tip:** T-SQL that writes, especially in multi-table transactions, needs a Warehouse; a SQL analytics endpoint only reads.
 
 </details>
 
@@ -447,34 +449,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Ingest and transform data*
 
-**A retail company streams point-of-sale events to Azure Event Hubs. A Fabric team must land these events in an Eventhouse KQL database after renaming two fields and filtering out test transactions. The team wants a fully managed, no-code experience inside Fabric. Which Fabric item should they use?** Choose one.
+**A retail company streams point-of-sale events to Azure Event Hubs. A Fabric team must land the events in an Eventhouse KQL database continuously, after renaming two fields and dropping test transactions. The team's members are business analysts who do not write code, so every step must be configured in a visual designer. What should the team build?** Choose one.
 
-- **a.** A Spark notebook running readStream against Event Hubs with custom PySpark filtering logic
-- **b.** An Eventstream with the Event Hubs source, filter and manage-fields transformations, and an Eventhouse destination
-- **c.** A Dataflow Gen2 with a Power Query filter step refreshed continuously
-- **d.** A Data pipeline with a Copy activity reading from Event Hubs on a five-minute schedule
+- **a.** An Eventhouse Event Hubs data connection plus a KQL update policy that renames and filters
+- **b.** An Eventstream with Event Hubs as source, Filter and Manage fields operators, and an Eventhouse destination
+- **c.** A Dataflow Gen2 that renames and filters the Event Hubs events on a frequent scheduled refresh
+- **d.** A notebook running a structured streaming query that renames and filters before writing the Eventhouse
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: b**
 
-- **a** ❌ Spark structured streaming can do this, but it is a code-first approach, which contradicts the explicit no-code requirement.
-- **b** ✅ Eventstream is the Real-Time Intelligence item built for no-code streaming ingestion: it connects natively to Azure Event Hubs, applies drag-and-drop transformations such as filter and manage fields, and writes directly to an Eventhouse.
-- **c** ❌ Dataflow Gen2 is a batch transformation tool that runs on refresh schedules; it cannot subscribe to a live Event Hubs stream.
-- **d** ❌ Data pipelines are batch-oriented; a scheduled Copy activity would poll rather than continuously stream, adding latency and failing the streaming requirement.
+- **a** ❌ Eventhouse can ingest from Event Hubs directly, and an update policy could rename and filter, but the policy is a KQL function the team would have to write, which breaks the no-code requirement.
+- **b** ✅ Eventstream connects to Event Hubs, renames fields with Manage fields and drops rows with Filter in its visual editor, and writes to an Eventhouse, all without code.
+- **c** ❌ Dataflow Gen2 is a batch Power Query tool that runs on refresh; it does not subscribe to an Event Hubs stream, so it cannot deliver continuous ingestion.
+- **d** ❌ Spark structured streaming can read Event Hubs and transform continuously, but it is code-first PySpark or Scala, which the analysts cannot write.
 
-**The concept.** Fabric Eventstream is the no-code streaming ingestion service in Real-Time Intelligence. It connects to streaming sources such as Azure Event Hubs and Azure IoT Hub, applies event-processor transformations (filter, manage fields, aggregate, join), and routes events to destinations including Eventhouse, Lakehouse, derived streams, and Activator.
+**The concept.** Fabric Eventstream is the no-code streaming ingestion item in Real-Time Intelligence. It connects to sources such as Azure Event Hubs, transforms events with drag-and-drop operators (Filter, Manage fields, Group by, Join and others) and routes them to destinations such as an Eventhouse.
 
-**Why this is correct.** The scenario has three constraints: a continuous stream from Azure Event Hubs, light transformations (rename fields, filter rows), and a no-code requirement. Eventstream satisfies all three — its built-in Event Hubs connector consumes events continuously, the manage-fields operator renames columns, the filter operator removes test transactions, and the Eventhouse destination completes the flow without any code. Pipelines and Dataflow Gen2 are batch tools, and Spark notebooks require code.
+**Why this is correct.** Three requirements decide it: continuous consumption from Event Hubs, light transformations (rename, filter) and no code. Eventstream meets all three. The Eventhouse data connection with an update policy is the tempting near-twin because it is also continuous and lands in the same KQL database, but the transformation lives in a KQL function someone must write. A notebook is code-first, and Dataflow Gen2 is a scheduled batch tool.
 
 **How to reason it out**
 
-1. Create an Eventstream and add Azure Event Hubs as the source, supplying the namespace, hub name, and a consumer group.
-2. In the event processor, add a manage-fields operation to rename the two columns and a filter operation to exclude test transactions.
-3. Add an Eventhouse destination, map the output to the target KQL database table, and activate the Eventstream.
+1. Identify the source (Azure Event Hubs) and that ingestion must be continuous, which rules out refresh-based tools.
+2. Note the deciding constraint: analysts who do not write code, so every transformation must be visual.
+3. Eventstream's Manage fields renames columns and Filter drops test rows without code.
+4. Add an Eventhouse destination with processing before ingestion so the transformed events land in the KQL database.
 
-> **Exam tip:** When the requirement is continuous ingestion with no-code transformations into Fabric Real-Time Intelligence, the answer is Eventstream.
+> **Exam tip:** Continuous ingestion plus visual, no-code transformation in Fabric points to Eventstream; KQL update policies and notebooks need code.
 
 </details>
 
@@ -486,35 +489,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Ingest and transform data*
 
-**A source order table receives inserts, updates, and hard deletes. The analytics team requires that deletions in the source are reflected in the Lakehouse within each load cycle, without reloading the full table. Which change-identification approach supports this requirement?** Choose one.
+**An Azure SQL Database order table receives inserts, updates and hard deletes. A data engineer loads it into a Fabric Lakehouse every hour. The analytics team requires deleted orders to disappear from the Lakehouse table within the same hour, and the table is too large to reload in full each hour. Which approach meets the requirement?** Choose one.
 
-- **a.** Change data capture (CDC), which reads inserts, updates, and deletes from the source database's transaction log
-- **b.** An append-only extract of rows with an OrderDate in the last 24 hours
-- **c.** A daily COUNT(*) comparison between source and destination to detect drift
-- **d.** A watermark filter on the table's LastModifiedDate column
+- **a.** Read inserts, updates and deletes from source change data capture and apply them with a MERGE
+- **b.** Filter on the source LastModifiedDate watermark and MERGE the inserts and updates by OrderID
+- **c.** Append rows with an OrderDate in the last hour and MERGE inserts and updates by OrderID
+- **d.** Enable Delta change data feed on the Lakehouse table to record inserts, updates and deletes
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: a**
 
-- **a** ✅ Correct. Log-based CDC emits every DML operation, including deletes, as change events. The pipeline can apply those events to the Lakehouse table, keeping it in sync without a full reload.
-- **b** ❌ Incorrect. Filtering by business date misses updates to older orders entirely, and like any query-based extract it cannot see rows that have been deleted.
-- **c** ❌ Incorrect. A row-count comparison can signal that something changed, but it cannot identify which rows were deleted, and offsetting inserts and deletes can leave the count unchanged while the data drifts.
-- **d** ❌ Incorrect. A watermark query can only select rows that still exist in the source. A hard-deleted row simply disappears and is never returned by the filter, so deletions go undetected.
+- **a** ✅ Change data capture records every operation, including deletes, from the source's log, so the MERGE can delete orders that no longer exist at the source without a full reload.
+- **b** ❌ A deleted row no longer exists in the source, so no query on LastModifiedDate can return it; the watermark load never sees the delete and the order stays in the Lakehouse.
+- **c** ❌ An OrderDate filter misses updates to older orders, and like any query-based extract it cannot return rows that were deleted at the source.
+- **d** ❌ Change data feed records changes made to the Delta table itself. It cannot see deletes that happen in Azure SQL Database, so the deleted orders are never removed.
 
-**The concept.** Change data capture reads the source database's transaction log and emits a stream of change events - inserts, updates, and deletes - that a downstream load can replay. It is the standard way to propagate hard deletes incrementally, because query-based extraction can only observe rows that still exist.
+**The concept.** Change data capture (CDC) reads changes from the source database and yields insert, update and delete operations that a downstream load can apply. It is the standard way to propagate hard deletes incrementally, because query-based extraction only sees rows that still exist.
 
-**Why this is correct.** The requirement has two parts: incremental (no full reload) and delete-aware. Watermark and date-filter extracts are incremental but blind to deletes, because a deleted row never appears in any SELECT result. Row-count checks detect symptoms, not rows. CDC is the only listed approach that observes the delete operation itself, allowing the pipeline to apply a corresponding delete (or soft-delete flag) in the Lakehouse Delta table.
+**Why this is correct.** The requirement has two parts: incremental (no full reload) and delete-aware. Watermark and date-filter extracts are incremental but blind to deletes. Delta change data feed is a real CDC feature, but it records changes made to the target Delta table, not changes in the source. Only source-side CDC observes the delete itself, so the load can apply it with a MERGE that has a delete clause.
 
 **How to reason it out**
 
-1. Determine whether the source workload includes hard deletes that must be propagated; if so, query-based watermarking alone is insufficient.
-2. Enable log-based change capture on the source database so inserts, updates, and deletes are emitted as ordered change events.
-3. Apply the change events to the Lakehouse table, typically with a MERGE that updates, inserts, or deletes by key according to each event's operation type.
-4. If CDC cannot be enabled, fall back to periodic full snapshots or soft-delete flags in the source.
+1. Check whether the source has hard deletes that must reach the target; here it does.
+2. Rule out query-based extracts: a deleted row cannot be selected.
+3. Check where the change feed lives: it must be on the source, not the target.
+4. Apply the captured changes with a MERGE that includes a WHEN MATCHED delete clause.
 
-> **Exam tip:** Only log-based CDC (or full snapshots) can propagate hard deletes; watermark queries never see rows that no longer exist.
+> **Exam tip:** Hard deletes need source CDC (or soft-delete flags, or a full reload); a watermark and target-side change feed cannot see them.
 
 </details>
 
@@ -526,35 +529,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Ingest and transform data*
 
-**A logistics company streams millions of GPS telemetry events per hour and needs analysts to run low-latency time-series queries over the events - patterns like anomaly detection and time-window aggregations - within seconds of arrival. Which Fabric data store fits this workload best?** Choose one.
+**A logistics company receives millions of GPS events per hour through an eventstream. Operations analysts must query events within seconds of arrival and run time-window aggregations and anomaly detection over the last 30 days. The platform team does not want to build or operate Spark jobs for this workload. Where should the events land?** Choose one.
 
-- **a.** A Warehouse loaded by a nightly pipeline
-- **b.** A semantic model refreshed every hour
-- **c.** An Eventhouse with a KQL database
-- **d.** A Lakehouse Files section holding one CSV file per event
+- **a.** A Lakehouse Delta table, queried through its SQL analytics endpoint
+- **b.** A Lakehouse Delta table, written by a Spark structured streaming job
+- **c.** An Eventhouse KQL database, queried with KQL time-series functions
+- **d.** A Warehouse table, loaded by a pipeline Copy activity on a 5-minute schedule
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: c**
 
-- **a** ❌ Incorrect. A nightly batch into a Warehouse means data is up to 24 hours stale, failing the seconds-level freshness requirement, and T-SQL is not optimized for the time-series query patterns described.
-- **b** ❌ Incorrect. A semantic model serves curated BI reporting, not raw high-volume event ingestion, and hourly refresh cannot deliver seconds-level latency.
-- **c** ✅ Correct. The Eventhouse is purpose-built for high-volume streaming telemetry: it ingests events with low latency and its KQL engine excels at time-series operations, windowed aggregations, and exploratory queries over recent data.
-- **d** ❌ Incorrect. Millions of tiny CSV files create a severe small-file problem with terrible query performance, and file-based storage offers no low-latency query engine for fresh events.
+- **a** ❌ Incorrect. An eventstream can write to a Lakehouse, but those writes are batched into Delta files, so freshness is not seconds-level and many small files build up. The T-SQL endpoint also has no built-in time-series anomaly detection.
+- **b** ❌ Incorrect. Spark structured streaming can land the events, but it is the Spark job the platform team does not want to build or operate, and Lakehouse tables have no native time-series anomaly functions.
+- **c** ✅ Correct. An Eventhouse ingests streaming events with seconds-level latency, and KQL has native time-series and anomaly-detection functions, with no Spark to run.
+- **d** ❌ Incorrect. Scheduled pipeline loads are batch, so events are minutes old rather than seconds, and T-SQL lacks KQL's time-series and anomaly-detection functions.
 
-**The concept.** The Eventhouse (housing KQL databases) is Fabric's real-time analytics store, designed for continuous high-throughput ingestion of events and logs with query availability in seconds, using KQL's rich time-series and exploration operators.
+**The concept.** An Eventhouse (KQL database) is Fabric's store for high-volume telemetry, logs and time series that must be queried within seconds of arrival.
 
-**Why this is correct.** The workload signature - massive event volume, time-series semantics, seconds-level query freshness - is exactly the Eventhouse profile. KQL provides native operators for windowing, series analysis, and anomaly detection that the scenario calls for. Batch-loaded Warehouses and hourly semantic models miss the latency requirement by hours, and a pile of per-event CSVs in a Lakehouse is an anti-pattern with no engine to make fresh queries fast.
+**Why this is correct.** Three requirements combine: seconds-level freshness, time-series and anomaly analysis, and no Spark. An Eventhouse meets all three: low-latency streaming ingestion, KQL functions such as series_decompose_anomalies and bin()-based windows, and no jobs to manage. The Lakehouse options either need Spark or deliver batched, minutes-old data. The Warehouse option is a batch load.
 
 **How to reason it out**
 
-1. Identify workload traits: streaming ingestion, high event volume, time-series queries, seconds-level latency.
-2. Match those traits to the Eventhouse, Fabric's store built for real-time event analytics.
-3. Ingest the GPS stream into a KQL database via an eventstream or direct ingestion.
-4. Serve analysts with KQL time-series queries; optionally expose the data onward to OneLake for batch consumers.
+1. Spot the workload: high-volume telemetry queried within seconds.
+2. Spot the analysis: time windows and anomaly detection, which are KQL strengths.
+3. Apply the constraint: no Spark jobs.
+4. Choose the Eventhouse KQL database.
 
-> **Exam tip:** High-volume telemetry needing seconds-fresh time-series queries is the signature Eventhouse/KQL workload.
+> **Exam tip:** Telemetry plus seconds-level freshness plus time-series analysis means an Eventhouse.
 
 </details>
 
@@ -569,9 +572,9 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 **A data engineering team runs pipelines, Dataflow Gen2 refreshes, notebook jobs, and Spark job definitions across several workspaces in Microsoft Fabric. The team lead wants a single place to review the run history and current status of all of these activities without opening each item individually. Which Fabric surface should the team lead use?** Choose one.
 
 - **a.** The Monitoring hub
-- **b.** The Microsoft Fabric Capacity Metrics app
-- **c.** The OneLake catalog
-- **d.** The workspace lineage view
+- **b.** The workspace lineage view
+- **c.** The Microsoft Fabric Capacity Metrics app
+- **d.** The OneLake catalog
 
 <details>
 <summary>Show answer and explanation</summary>
@@ -579,9 +582,9 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 **Answer: a**
 
 - **a** ✅ Correct. The Monitoring hub is the centralized surface in Fabric that lists historical and in-progress runs for pipelines, Dataflow Gen2 refreshes, notebooks, Spark job definitions, and other items across workspaces, with filtering by status, item type, and time.
-- **b** ❌ The Capacity Metrics app reports compute consumption, utilization, and throttling at the capacity level. It shows which items consume capacity units, but it is not a per-run status and history list for operational monitoring.
-- **c** ❌ The OneLake catalog helps you discover and govern data items (lakehouses, warehouses, semantic models) across the tenant; it is a discovery surface, not a run-history or job-status view.
-- **d** ❌ Lineage view shows the dependency relationships between items in a workspace (for example, which dataflow feeds which semantic model). It does not show run status or run history.
+- **b** ❌ Lineage view shows the dependency relationships between items in a workspace (for example, which dataflow feeds which semantic model). It does not show run status or run history.
+- **c** ❌ The Capacity Metrics app reports compute consumption, utilization, and throttling at the capacity level. It shows which items consume capacity units, but it is not a per-run status and history list for operational monitoring.
+- **d** ❌ The OneLake catalog helps you discover and govern data items (lakehouses, warehouses, semantic models) across the tenant; it is a discovery surface, not a run-history or job-status view.
 
 **The concept.** The Monitoring hub is Fabric's centralized operational monitoring surface. It aggregates run activity for pipelines, Dataflow Gen2, notebooks, Spark job definitions, and other supported items across the workspaces a user can access.
 
@@ -605,34 +608,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Monitor and optimize an analytics solution*
 
-**A Fabric pipeline contains eight activities that run sequentially. Last night's run failed at the sixth activity, a Copy activity, after the first five activities completed successfully in about 40 minutes. The failure was caused by a temporary source outage that has since been resolved. What is the most efficient way to complete the pipeline run?** Choose one.
+**A Fabric pipeline runs eight activities in sequence. Last night's run failed at the sixth activity, a Copy activity, after the first five had succeeded over about 40 minutes. The source outage that caused the failure is now fixed. The engineer must finish the load without editing the pipeline and without repeating the five completed activities. What should the engineer do?** Choose one.
 
-- **a.** Open the failed run and use Rerun from failed activity so execution resumes at the Copy activity
-- **b.** Wait for the next scheduled run, because failed runs cannot be resumed
-- **c.** Edit the pipeline to delete the first five activities, run it, then restore them
-- **d.** Trigger a brand-new run of the entire pipeline from the beginning
+- **a.** Open the failed run in its run details and rerun it from the failed activity
+- **b.** Mark the first five activities as Deactivated on the canvas, then run the pipeline
+- **c.** Start a new run of the pipeline from the Run button on the pipeline canvas
+- **d.** Set a retry count on the Copy activity, then run the pipeline again from the canvas
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: a**
 
-- **a** ✅ Correct. Rerun from failed activity resumes the run at the activity that failed, skipping the five activities that already succeeded, so you do not repeat 40 minutes of completed work.
-- **b** ❌ Failed pipeline runs can be rerun in Fabric, including from the point of failure. Waiting for the next schedule delays the data and does nothing for the missed load.
-- **c** ❌ Temporarily mutilating the pipeline definition is error-prone, breaks the audit trail of what actually ran, and risks leaving the pipeline broken. The rerun-from-failed capability exists so you never need to do this.
-- **d** ❌ A full rerun works but repeats the five successful activities, wasting roughly 40 minutes of processing and compute. Fabric offers a targeted rerun precisely to avoid this.
+- **a** ✅ Rerun from failed activity starts a new run at the activity that failed and skips the activities that already succeeded in that run. Nothing in the pipeline definition changes.
+- **b** ❌ Deactivating activities would skip them, but it is an edit to the pipeline definition, which the requirement forbids, and the change has to be reverted afterwards.
+- **c** ❌ A new run starts at the first activity, so the five activities that already succeeded run again, which the requirement rules out.
+- **d** ❌ A retry policy helps future runs survive short outages, but it is also an edit, and running again from the canvas still repeats the first five activities.
 
-**The concept.** Fabric pipeline run history supports two rerun modes: rerunning the whole pipeline, and rerunning from the failed activity, which resumes execution at the point of failure and preserves the results of activities that already succeeded.
+**The concept.** Pipeline run monitoring in Fabric lets you rerun a failed run from the failed activity. The new run resumes at that activity and skips the activities that already succeeded.
 
-**Why this is correct.** Because the first five activities succeeded and the failure cause (a transient source outage) is resolved, resuming at the failed Copy activity completes the run with no repeated work. This is faster, cheaper in capacity consumption, and avoids reprocessing side effects such as re-copying data that earlier activities already landed. A full rerun is wasteful, editing the pipeline is unsafe, and failed runs absolutely can be resumed.
+**Why this is correct.** Two constraints decide this: no edit to the pipeline, and no repeat of the completed activities. Rerun from failed activity meets both, because it acts on the run, not on the definition. A full new run repeats 40 minutes of finished work. Deactivating activities and adding a retry policy are both real features, but each one changes the pipeline. A retry policy also does nothing for a run that has already failed.
 
 **How to reason it out**
 
-1. Open the pipeline's run history from the Monitoring hub or from the pipeline's Run history view.
-2. Select the failed run to view activity-level detail and confirm which activity failed and why.
-3. Choose Rerun from failed activity; execution resumes at the Copy activity and continues through the remaining downstream activities.
+1. List the constraints: no edits to the pipeline, and no repeat of completed activities.
+2. Rule out any option that changes the pipeline definition (deactivating activities, adding retries).
+3. Rule out a fresh run, because it starts again at the first activity.
+4. Open the failed run from the Monitoring hub or the pipeline run history and choose to rerun from the failed activity.
 
-> **Exam tip:** When a pipeline fails partway through on a transient error, use Rerun from failed activity instead of rerunning the whole pipeline.
+> **Exam tip:** When a long pipeline fails late, rerun it from the failed activity. Retries and deactivation change the definition, and a new run repeats finished work.
 
 </details>
 
@@ -644,35 +648,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Monitor and optimize an analytics solution*
 
-**A data analyst connects to a Lakehouse's SQL analytics endpoint and runs an UPDATE statement against one of the Delta tables. The statement fails with an error indicating the operation is not supported. What is the root cause?** Choose one.
+**A data analyst connects SQL Server Management Studio to a Lakehouse's SQL analytics endpoint to correct a price in the sales table. SELECT queries on the table succeed, but an UPDATE statement returns an error saying the operation isn't supported for this table type. What explains the error?** Choose one.
 
-- **a.** UPDATE requires enabling a preview feature in the workspace settings
-- **b.** The Delta table is corrupted and must be re-created before updates will work
-- **c.** The SQL analytics endpoint of a Lakehouse is read-only for the Lakehouse's Delta tables; data modifications must be made through Spark, pipelines, or dataflows
-- **d.** The analyst's account lacks the UPDATE permission and needs a GRANT
+- **a.** The analyst's account lacks UPDATE permission on the sales table's schema
+- **b.** Tables written with V-Order block row-level UPDATE statements from any engine
+- **c.** Lakehouse tables are read-only through the SQL analytics endpoint
+- **d.** The latest Delta files have not yet synced to the SQL analytics endpoint
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: c**
 
-- **a** ❌ There is no setting that turns the Lakehouse SQL analytics endpoint into a writable surface for Delta tables; write support via T-SQL on Lakehouse tables is not a toggle.
-- **b** ❌ Corruption would produce read failures as well. A clean, queryable table that rejects UPDATE via the endpoint is behaving exactly as designed.
-- **c** ✅ Correct. The Lakehouse SQL analytics endpoint exposes Delta tables for T-SQL querying only. INSERT/UPDATE/DELETE against those tables is not supported there — writes go through Spark notebooks, pipelines, or Dataflow Gen2 (or use a Warehouse for T-SQL writes).
-- **d** ❌ No GRANT can enable UPDATE on Lakehouse tables through the SQL analytics endpoint, because the limitation is architectural (read-only), not a permission gap. A permission error would also read as a security failure, not an unsupported operation.
+- **a** ❌ A missing permission produces a permission-denied error, and no GRANT makes the table writable here: the limit is the surface itself, not the caller.
+- **b** ❌ V-Order is a Parquet write optimization that any engine can read and that Spark can still update; it has nothing to do with T-SQL DML support.
+- **c** ✅ Correct. The endpoint gives read-only T-SQL access to the Lakehouse Delta tables; INSERT, UPDATE and DELETE are not supported there.
+- **d** ❌ Metadata sync lag makes new tables or rows appear late in query results; it does not reject a statement as unsupported.
 
-**The concept.** In Fabric, a Lakehouse automatically gets a SQL analytics endpoint that provides read-only T-SQL access to its Delta tables (you can create views, functions, and manage SQL security, but not modify table data). Writable T-SQL lives in the Warehouse item.
+**The concept.** Every Lakehouse gets a SQL analytics endpoint that exposes its Delta tables to T-SQL in read-only mode. You can query the tables and create views, functions and SQL security objects, but table data is changed only by engines that write Delta (Spark, pipelines, Dataflow Gen2). A Warehouse is the item for T-SQL DML.
 
-**Why this is correct.** The unsupported-operation error on UPDATE is the endpoint enforcing its read-only contract. The correct resolutions are to perform the modification with an engine that writes to the Lakehouse — a Spark notebook, a pipeline Copy activity, or a Dataflow Gen2 — or, if the workload fundamentally needs T-SQL DML, to host the data in a Warehouse. Diagnosing this as permissions, corruption, or a missing feature flag leads to dead ends because the behaviour is by design.
+**Why this is correct.** SELECT works and UPDATE is reported as unsupported for the table type: the statement is fine, the surface does not accept writes. A permission gap would read as access denied, a sync delay only affects what is visible, and V-Order is a file-layout optimization unrelated to DML. The fix is to make the change with a Spark notebook (for example a Delta MERGE or UPDATE), a pipeline or a dataflow, or to host the data in a Warehouse if the team needs T-SQL writes.
 
 **How to reason it out**
 
-1. Recognize the item type: the connection is a Lakehouse SQL analytics endpoint, which is read-only for table data.
-2. Choose a write path: Spark notebook (e.g., Delta MERGE/UPDATE), a pipeline, or Dataflow Gen2 to change the data.
-3. If the team requires T-SQL DML long-term, evaluate moving the workload to a Warehouse, where INSERT/UPDATE/DELETE are supported.
-4. Re-run the read queries on the endpoint to confirm the modified data is visible.
+1. Note which item the client is connected to: a Lakehouse SQL analytics endpoint, not a Warehouse.
+2. Read the error text: 'not supported' points at the surface's capability, not at permissions or data.
+3. Make the change through Spark, a pipeline or Dataflow Gen2, which write the Delta table.
+4. If T-SQL DML is a lasting requirement, move the workload to a Warehouse.
 
-> **Exam tip:** Lakehouse SQL analytics endpoints are read-only — use Spark, pipelines, or dataflows to write, or a Warehouse for T-SQL DML.
+> **Exam tip:** Lakehouse SQL analytics endpoint = read-only T-SQL over Delta tables; write with Spark, pipelines or dataflows, or use a Warehouse.
 
 </details>
 
@@ -684,35 +688,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Monitor and optimize an analytics solution*
 
-**A Fabric Lakehouse table receives streaming micro-batches every minute, producing thousands of small Parquet files. Analysts report that Spark SQL queries against the table are getting slower every week. Which command should you run to address the root cause?** Choose one.
+**A Fabric Lakehouse table is fed by a Spark streaming job that appends a micro-batch every minute. Spark SQL queries on the table get slower every week. DESCRIBE DETAIL reports about 48,000 data files averaging 2 MB, and the Delta log shows no recent deletes or updates. Which command addresses the cause of the slowdown?** Choose one.
 
-- **a.** Run VACUUM on the Delta table to delete the small files
-- **b.** Drop and recreate the table's statistics
-- **c.** Convert the table from Delta format to CSV to simplify reads
-- **d.** Run OPTIMIZE on the Delta table to compact the small files into larger ones
+- **a.** ANALYZE TABLE telemetry_events COMPUTE STATISTICS
+- **b.** ALTER TABLE telemetry_events SET TBLPROPERTIES ('delta.parquet.vorder.enabled' = 'true')
+- **c.** VACUUM telemetry_events RETAIN 168 HOURS
+- **d.** OPTIMIZE telemetry_events
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: d**
 
-- **a** ❌ VACUUM only removes files that are no longer referenced by the Delta transaction log. The small files here are active data files, so VACUUM would not touch them and would not improve query speed.
-- **b** ❌ Statistics help the engine build better query plans, but they do not change the physical file layout. The bottleneck here is the sheer number of small files, which statistics cannot fix.
-- **c** ❌ CSV is a row-based text format with no columnar compression, statistics, or transaction log. Converting to CSV would make performance dramatically worse and break Delta features like time travel.
-- **d** ✅ Correct. OPTIMIZE performs bin-compaction, rewriting many small files into fewer, larger files (targeting around 1 GB), which reduces file-listing and open overhead and restores scan performance.
+- **a** ❌ Computing table statistics can help the optimizer plan joins, but it does not change how many files each scan must open, which is the cost here.
+- **b** ❌ Setting the V-Order table property only affects future writes. It does not rewrite the 48,000 existing files, and V-Order does not merge small files.
+- **c** ❌ VACUUM deletes files that the Delta log no longer references. These 48,000 files are all active, so VACUUM leaves them in place and the file count does not change.
+- **d** ✅ OPTIMIZE bin-compacts the many small active files into fewer large files, which removes the per-file open and metadata overhead that grows with every micro-batch.
 
-**The concept.** Frequent small writes to a Delta table create the 'small-file problem': query engines must list, open, and read thousands of tiny Parquet files, and the per-file overhead dominates the actual data scan.
+**The concept.** Frequent small appends create the small-file problem: every query lists and opens thousands of tiny Parquet files, and that per-file overhead dominates the scan.
 
-**Why this is correct.** OPTIMIZE is the Delta Lake maintenance command that compacts small files into larger, right-sized files. In Fabric it can also apply V-Order during the rewrite. VACUUM addresses a different problem (stale, unreferenced files left behind by updates and compactions), statistics only influence query planning, and CSV would remove the columnar and transactional benefits entirely.
+**Why this is correct.** The evidence is many active files of about 2 MB each, so the fix is compaction. OPTIMIZE groups small files into bins and rewrites them as large files (about 1 GB each on Runtime 1.3; adaptive target file size can choose a smaller target for smaller tables). VACUUM is tempting because it also 'cleans up files', but it only removes unreferenced files, and there are none here. A V-Order table property only changes how future files are encoded, and table statistics do not change file counts.
 
 **How to reason it out**
 
-1. Identify the symptom: query latency growing over time on a table with frequent small appends.
-2. Confirm the cause by checking the file count and average file size of the table.
-3. Run OPTIMIZE (manually, on a schedule, or via the Lakehouse table maintenance feature) to compact the files.
-4. Follow up with VACUUM later to remove the now-unreferenced old files and reduce storage.
+1. Read the symptom: query time grows steadily on a table that receives frequent small appends.
+2. Check the file count and average file size; thousands of files of a few MB confirm fragmentation.
+3. Separate active files (fixed by OPTIMIZE) from unreferenced files (removed by VACUUM).
+4. Run OPTIMIZE, and schedule it or enable auto compaction so the streaming job does not re-fragment the table.
 
-> **Exam tip:** OPTIMIZE fixes the small-file problem by compacting active files; VACUUM only cleans up files the log no longer references.
+> **Exam tip:** Too many small active files: OPTIMIZE compacts them. VACUUM only removes files the log no longer references.
 
 </details>
 
@@ -724,35 +728,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Monitor and optimize an analytics solution*
 
-**A Dataflow Gen2 loads six tables into a Lakehouse each night. This morning the overall refresh shows Failed, and you need to determine which specific table failed and during which part of the refresh the failure occurred. Where should you look?** Choose one.
+**A Dataflow Gen2 loads six tables into a Lakehouse each night. This morning the dataflow's last refresh shows Failed. Before changing anything, the engineer needs to know which of the six tables failed and whether the failure happened while evaluating the queries or while writing to the Lakehouse. Where should the engineer look?** Choose one.
 
-- **a.** Open the dataflow's refresh history and drill into the failed refresh to see the per-table and per-activity breakdown
-- **b.** Open the Lakehouse SQL analytics endpoint and query each table's row counts
-- **c.** Open the workspace lineage view to trace the dataflow's downstream dependencies
-- **d.** Check the Capacity Metrics app for the dataflow's compute consumption last night
+- **a.** The failed run in the dataflow's refresh history, with its Tables and Activities lists
+- **b.** The Capacity Metrics app's timepoint detail for the dataflow's refresh operations
+- **c.** Row counts of the six tables, queried through the Lakehouse's SQL analytics endpoint
+- **d.** The workspace lineage view, using impact analysis on the failed dataflow
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: a**
 
-- **a** ✅ Correct. A Dataflow Gen2 refresh history entry expands into per-table (entity) and per-activity detail, showing each table's status, duration, and error message, so you can pinpoint exactly which table and phase failed.
-- **b** ❌ Row counts might hint that a table was not loaded, but they give no error message, no failure phase, and no distinction between an empty source and a failed load. The refresh history holds the actual diagnostic detail.
-- **c** ❌ Lineage shows which items depend on the dataflow. It contains no run-level or table-level failure information about a specific refresh.
-- **d** ❌ The Capacity Metrics app shows how many capacity units the refresh consumed, which helps with performance and throttling analysis — not with identifying which table failed or why.
+- **a** ✅ Selecting the failed run in the refresh history opens the run details. The Tables list gives each query's status and the Activities list covers actions such as the load to the output destination, each with its own error.
+- **b** ❌ The Capacity Metrics app reports compute consumption and throttling per item and operation. It does not report per-table refresh status or error messages.
+- **c** ❌ Row counts can show that a table is stale, but not why or in which phase the refresh failed. A table can also keep yesterday's rows after a failed load.
+- **d** ❌ Lineage and impact analysis show which items depend on the dataflow. They contain no run status or error details.
 
-**The concept.** Dataflow Gen2 refresh history provides drill-down diagnostics: the top-level refresh entry breaks down into tables (entities) and activities, each with its own status, start and end time, duration, and error details.
+**The concept.** Dataflow Gen2 refresh history lists each run. Opening a run shows a Tables section (each loaded query's status) and an Activities section (actions such as writing to the output destination), each of which can be drilled into for errors and statistics.
 
-**Why this is correct.** The question asks for two things: which table failed, and in which part of the refresh. Only the refresh-history drill-down answers both — it lists each table with its individual outcome and separates the work into phases (for example, evaluating the query versus loading to the destination), attaching the error message to the failing step. Querying the Lakehouse gives indirect evidence at best, and the Capacity Metrics app and lineage view answer consumption and dependency questions, not failure diagnostics.
+**Why this is correct.** The engineer needs two facts: which table failed, and in which phase. Only the run details in the dataflow's refresh history break a refresh down by table and by activity. Row counts in the Lakehouse show symptoms, not causes. The Capacity Metrics app measures compute usage. Lineage maps dependencies. None of them records why a refresh failed.
 
 **How to reason it out**
 
-1. Open the dataflow's Refresh history from the workspace or the Monitoring hub.
-2. Select the failed refresh entry to expand its detail view.
-3. Review the per-table breakdown to find the table marked Failed, then open its activity detail to read the error message and identify the failing phase.
-4. Optionally download the refresh log (CSV) for the full record of each activity.
+1. Open the dataflow's recent runs (refresh history) from the workspace or the Monitoring hub.
+2. Select the start time of the failed run to open its details.
+3. Check the Tables list for the query that failed, then the Activities list for a failed load to the destination.
+4. Drill into the failed table or activity to read the error message.
 
-> **Exam tip:** Diagnose Dataflow Gen2 failures by drilling into the failed entry in refresh history, which shows per-table status, phases, and error messages.
+> **Exam tip:** For a failed Dataflow Gen2 refresh, open the run in its refresh history. Tables and Activities show where the failure happened.
 
 </details>
 
@@ -764,35 +768,35 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 
 *Monitor and optimize an analytics solution*
 
-**Rows streamed into an Eventhouse KQL database table have stopped appearing, and the eventstream shows events being delivered. The engineer suspects ingestion is failing inside the Eventhouse. Which KQL management command directly lists recent ingestion failures with their error details?** Choose one.
+**A table in an Eventhouse KQL database is loaded continuously from JSON files that land in an Azure Storage container. Since this morning, new files keep arriving in the container, but the row count of the table has stopped growing. Which KQL management command shows the engineer why the files were rejected?** Choose one.
 
 - **a.** .show ingestion failures
-- **b.** .export ingestion logs
-- **c.** SELECT * FROM sys.dm_exec_requests
-- **d.** .show tables
+- **b.** .show table Telemetry extents
+- **c.** .show journal
+- **d.** .show commands
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: a**
 
-- **a** ✅ Correct. The .show ingestion failures management command returns recent ingestion failures with details such as the failing database/table, error code, failure kind, and whether the failure was transient or permanent.
-- **b** ❌ This is not the diagnostic command for ingestion failures; the direct, purpose-built command is .show ingestion failures.
-- **c** ❌ That is a T-SQL dynamic management view for SQL engines. KQL databases are queried and managed with KQL, and ingestion diagnostics come from KQL management commands.
-- **d** ❌ .show tables lists the tables in the database and their metadata. It says nothing about why rows failed to ingest.
+- **a** ✅ Correct. It returns failed ingestion operations with the table, source path, error details, failure kind (permanent or transient) and whether it originated from an update policy.
+- **b** ❌ Extents are the data shards that were ingested successfully. Listing them confirms nothing new arrived but not why.
+- **c** ❌ .show journal lists metadata operations on the database (table and function changes, policy alters); it does not record rejected data.
+- **d** ❌ .show commands lists management commands that ran on the cluster. Queued ingestion of files arriving from storage is not a command a user ran, so its failures do not appear there.
 
-**The concept.** Eventhouse/KQL databases expose ingestion diagnostics through management (dot) commands. The primary tool for failed ingestion is .show ingestion failures, which reports what failed, when, with which error, and whether the failure kind is transient (retriable) or permanent.
+**The concept.** An Eventhouse KQL database reports rejected ingestion through the .show ingestion failures management command. Each record carries the database, table, source, error code and details, and a FailureKind of Permanent or Transient.
 
-**Why this is correct.** When events are delivered by the eventstream but rows do not land in the table, the failure is inside the ingestion path of the Eventhouse. .show ingestion failures surfaces exactly those errors — for example, a mapping mismatch or a malformed payload — including the failure status that tells you whether retrying can ever succeed. The other options are either metadata listings, the wrong query language for the engine, or a non-solution.
+**Why this is correct.** The files are reaching the container but no rows are added, so the failure sits inside the Eventhouse ingestion path. .show ingestion failures is the command that records those rejections with their cause, typically a mapping mismatch, a format problem or a permission gap. .show journal tracks metadata changes, .show commands tracks commands users ran, and the extents listing shows only data that did land.
 
 **How to reason it out**
 
-1. Open a KQL queryset against the affected database and run .show ingestion failures.
-2. Read the error code, details, and failure kind for the affected table's recent entries.
-3. If the failure is permanent (for example, a schema or mapping mismatch), fix the mapping or source shape; if transient, verify the retry succeeded.
-4. Confirm recovery by checking new rows arrive in the target table.
+1. Open a KQL queryset on the database and run .show ingestion failures, filtering on the table and the time window.
+2. Read the Details and FailureKind of the recent records.
+3. Fix what the failure names: mapping, format, schema or permission.
+4. Confirm new rows arrive and the failures stop.
 
-> **Exam tip:** Use the KQL management command .show ingestion failures to diagnose why an Eventhouse table is not receiving ingested rows.
+> **Exam tip:** Rows not landing in an Eventhouse table: run .show ingestion failures first; it says what failed and whether retrying can ever help.
 
 </details>
 
