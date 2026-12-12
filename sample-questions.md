@@ -663,7 +663,7 @@ For many more, with the same explanation on every option, use the [DP-700 practi
 - **a** ❌ A missing permission produces a permission-denied error, and no GRANT makes the table writable here: the limit is the surface itself, not the caller.
 - **b** ❌ V-Order is a Parquet write optimization that any engine can read and that Spark can still update; it has nothing to do with T-SQL DML support.
 - **c** ✅ Correct. The endpoint gives read-only T-SQL access to the Lakehouse Delta tables; INSERT, UPDATE and DELETE are not supported there.
-- **d** ❌ Metadata sync lag makes new tables or rows appear late in query results; it does not reject a statement as unsupported.
+- **d** ❌ A sync delay (mainly on endpoints still on legacy metadata sync; the new metadata sync makes data queryable within seconds) makes new tables or rows appear late in query results; it does not reject a statement as unsupported.
 
 **The concept.** Every Lakehouse gets a SQL analytics endpoint that exposes its Delta tables to T-SQL in read-only mode. You can query the tables and create views, functions and SQL security objects, but table data is changed only by engines that write Delta (Spark, pipelines, Dataflow Gen2). A Warehouse is the item for T-SQL DML.
 
