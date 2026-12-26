@@ -1,8 +1,8 @@
 # DP-700 Study Guide: Microsoft Certified: Fabric Data Engineer Associate
 
-A free, open study guide for the **Microsoft Certified: Fabric Data Engineer Associate (DP-700)** exam: revision notes for every domain, side-by-side comparisons of commonly confused services, a glossary, 20 worked sample questions, and the official syllabus as a checklist with a full free lesson for every topic.
+A free, open study guide for the **Microsoft Certified: Fabric Data Engineer Associate (DP-700)** exam: revision notes for every domain, side-by-side comparisons of commonly confused services, a glossary, 20 worked sample questions, and the official syllabus as a checklist with a full lesson for every topic.
 
-Maintained by [SaveMyCert](https://www.savemycert.com/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide), where you can read every lesson free, [practice with explained questions](https://www.savemycert.com/practice/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide) and [take timed mock exams](https://www.savemycert.com/mocks/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide).
+Maintained by [SaveMyCert](https://www.savemycert.com/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide), where a free account opens every lesson, with [explained practice questions](https://www.savemycert.com/practice/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide) every day and one free 10-question timed mock. Unlimited practice and full-length [mock exams](https://www.savemycert.com/mocks/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide) are a one-time paid upgrade.
 
 ## Contents
 
@@ -58,11 +58,11 @@ Microsoft publishes each weight as a range (for example 30–35%). The figures h
 
 ## Syllabus checklist
 
-Tick each topic off once you can explain it without notes. The "Must know" facts are the ones questions turn on. Each lesson link goes to the complete, free lesson.
+Tick each topic off once you can explain it without notes. The "Must know" facts are the ones questions turn on. Each lesson link goes to the full lesson. Lesson overviews are open to everyone, and a free account opens the complete notes.
 
 ### Domain 1: Implement and manage an analytics solution
 
-**Weight: 34%.** Fabric workspace configuration, lifecycle management, security and governance, and process orchestration. Official weighting 30–35%.
+**Weight: 34%.** Fabric workspace configuration, lifecycle management, security and governance, and process orchestration.
 
 📝 Revision notes: [Domain 1: Implement and manage an analytics solution](notes/domain-1-implement-and-manage-an-analytics-solution.md)
 
@@ -89,7 +89,7 @@ Tick each topic off once you can explain it without notes. The "Must know" facts
 
 ### Domain 2: Ingest and transform data
 
-**Weight: 33%.** Loading patterns, batch ingestion and transformation, and streaming data processing. Official weighting 30–35%.
+**Weight: 33%.** Loading patterns, batch ingestion and transformation, and streaming data processing.
 
 📝 Revision notes: [Domain 2: Ingest and transform data](notes/domain-2-ingest-and-transform-data.md)
 
@@ -111,7 +111,7 @@ Tick each topic off once you can explain it without notes. The "Must know" facts
 
 ### Domain 3: Monitor and optimize an analytics solution
 
-**Weight: 33%.** Monitoring Fabric items, resolving errors across the stack, and performance optimization. Official weighting 30–35%.
+**Weight: 33%.** Monitoring Fabric items, resolving errors across the stack, and performance optimization.
 
 📝 Revision notes: [Domain 3: Monitor and optimize an analytics solution](notes/domain-3-monitor-and-optimize-an-analytics-solution.md)
 
@@ -133,10 +133,10 @@ Tick each topic off once you can explain it without notes. The "Must know" facts
 
 ## How to study for DP-700
 
-1. **Read the lesson for each topic** in the checklist above, starting with the heaviest domain. Every lesson is free on the [DP-700 revision notes](https://www.savemycert.com/revision/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide).
+1. **Read the lesson for each topic** in the checklist above, starting with the heaviest domain. They are all in the [DP-700 revision notes](https://www.savemycert.com/revision/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide), free with an account.
 2. **Practice straight after reading.** Answer [DP-700 practice questions](https://www.savemycert.com/practice/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide) on the topic you just read. Each option comes with an explanation of why it is right or wrong.
 3. **Review what you got wrong**, re-read that lesson section, and tick the topic off only when you get its questions right.
-4. **Take a full-length [DP-700 mock exam](https://www.savemycert.com/mocks/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide)** under the real time limit. Aim to pass mocks comfortably before you book.
+4. **Take a full-length [DP-700 mock exam](https://www.savemycert.com/mocks/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide)** under the real time limit (full-length mocks need Pro). Aim to pass mocks comfortably before you book.
 5. **On the last day**, skim the [DP-700 cheat sheet](https://www.savemycert.com/cheat-sheet/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide) instead of starting anything new.
 
 ## Sample questions
@@ -147,9 +147,9 @@ Tick each topic off once you can explain it without notes. The "Must know" facts
 
 - [Microsoft DP-700 study guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700): the official source (Microsoft Learn)
 - [DP-700 certification overview](https://www.savemycert.com/certifications/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide)
-- [DP-700 revision notes](https://www.savemycert.com/revision/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide): every lesson, free to read
+- [DP-700 revision notes](https://www.savemycert.com/revision/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide): every lesson, free with an account
 - [DP-700 practice questions](https://www.savemycert.com/practice/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide): with an explanation on every option
-- [DP-700 mock exams](https://www.savemycert.com/mocks/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide): full-length and timed
+- [DP-700 mock exams](https://www.savemycert.com/mocks/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide): timed; one 10-question mock is free, full-length mocks need Pro
 - [DP-700 cheat sheet](https://www.savemycert.com/cheat-sheet/fabric-data-engineer-associate/?utm_source=github&utm_medium=readme&utm_campaign=dp-700-study-guide): the key facts on one page
 - [All certification study guides](https://github.com/savemycert/certification-study-guides)
 
